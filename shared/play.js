@@ -1,6 +1,7 @@
 import { createMusic, isMuted, play, setMuted, unlockAudio } from './audio.js';
 import { createDemo } from './attract.js';
-import { bindButton, bindDrag, bindKeyboard, bindPad, bindSwipe, createInput } from './input.js';
+import { bindButton, bindDrag, bindKeyboard, bindSwipe, createInput } from './input.js';
+import { bindZone } from './touch.js';
 import { bestScore, formatScore, saveScore } from './scores.js';
 import { WIDTH, createLoop, createStage } from './stage.js';
 
@@ -149,8 +150,8 @@ addEventListener('keydown', (event) => {
   }
 });
 
-if ($('pad')) {
-  bindPad($('pad'), input);
+if ($('zone')) {
+  bindZone($('zone'), input, $('zone').dataset.mode);
 }
 if ($('jump')) {
   bindButton($('jump'), input, 'action');

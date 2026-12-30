@@ -22,8 +22,8 @@
       crossorigin
     />
     <link rel="stylesheet" href="../../assets/base.css" />
-    <link rel="stylesheet" href="../../assets/play.css" />
-    <script type="module" src="../../shared/play.js?v=2"></script>
+    <link rel="stylesheet" href="../../assets/play.css?v=3" />
+    <script type="module" src="../../shared/play.js?v=3"></script>
   </head>
   <body data-game="last-tram" data-state="demo">
     <header class="bar">
@@ -93,7 +93,7 @@
             <h2 id="overlay-title">Último tranvía</h2>
             <p id="overlay-text">
               Recoge viajeros y déjalos en la parada de su color.
-              <span class="hint-touch">Desliza el dedo o usa la cruceta. La dirección contraria frena.</span>
+              <span class="hint-touch">Desliza el dedo bajo la pantalla para girar. La dirección contraria frena.</span>
             </p>
             <button class="button" id="start" type="button">Jugar</button>
             <button class="button plain" id="restart" type="button" hidden>Empezar de nuevo</button>
@@ -101,8 +101,8 @@
           </div>
         </div>
         <div class="touch">
-          <div class="pad" id="pad" aria-hidden="true">
-            <i class="u"></i><i class="d"></i><i class="l"></i><i class="r"></i>
+          <div class="zone" id="zone" data-mode="steer" aria-hidden="true">
+            <i class="u"></i><i class="d"></i><i class="l"></i><i class="r"></i><span>Desliza para girar</span>
           </div>
         </div>
       </section>

@@ -68,50 +68,6 @@ export function bindKeyboard(input, isActive) {
   addEventListener('blur', () => input.reset());
 }
 
-/** A pad that can be slid across without lifting the thumb. */
-export function bindPad(pad, input) {
-  let pointer = null;
-  let current = null;
-  const set = (name) => {
-    if (name === current) {
-      return;
-    }
-    if (current) {
-      input.release(current);
-    }
-    current = name;
-    pad.dataset.dir = name ?? '';
-    if (name) {
-      input.press(name);
-      navigator.vibrate?.(8);
-    }
-  };
-  const read = (event) => {
-    const box = pad.getBoundingClientRect();
-    const x = event.clientX - box.left - box.width / 2;
-    const y = event.clientY - box.top - box.height / 2;
-    if (Math.hypot(x, y) < box.width * 0.1) {
-      return;
-    }
-    set(Math.abs(x) > Math.abs(y) ? (x < 0 ? 'left' : 'right') : y < 0 ? 'up' : 'down');
-  };
-  pad.addEventListener('pointerdown', (event) => {
-    event.preventDefault();
-    pointer = event.pointerId;
-    pad.setPointerCapture(pointer);
-    read(event);
-  });
-  pad.addEventListener('pointermove', (event) => event.pointerId === pointer && read(event));
-  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-    pad.addEventListener(type, (event) => {
-      if (event.pointerId === pointer) {
-        pointer = null;
-        set(null);
-      }
-    });
-  }
-}
-
 export function bindButton(button, input, name) {
   button.addEventListener('pointerdown', (event) => {
     event.preventDefault();

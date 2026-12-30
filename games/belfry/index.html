@@ -22,8 +22,8 @@
       crossorigin
     />
     <link rel="stylesheet" href="../../assets/base.css" />
-    <link rel="stylesheet" href="../../assets/play.css" />
-    <script type="module" src="../../shared/play.js?v=2"></script>
+    <link rel="stylesheet" href="../../assets/play.css?v=3" />
+    <script type="module" src="../../shared/play.js?v=3"></script>
   </head>
   <body data-game="belfry" data-state="demo">
     <header class="bar">
@@ -96,7 +96,9 @@
             <h2 id="overlay-title">Campanario</h2>
             <p id="overlay-text">
               Reúne tres pesas y toca la campana antes de medianoche.
-              <span class="hint-touch">Cruceta para moverte y botón para saltar.</span>
+              <span class="hint-touch"
+                >Desliza bajo la pantalla y mantén el dedo para moverte. El botón rojo salta.</span
+              >
             </p>
             <button class="button" id="start" type="button">Jugar</button>
             <button class="button plain" id="restart" type="button" hidden>Empezar de nuevo</button>
@@ -104,8 +106,8 @@
           </div>
         </div>
         <div class="touch">
-          <div class="pad" id="pad" aria-hidden="true">
-            <i class="u"></i><i class="d"></i><i class="l"></i><i class="r"></i>
+          <div class="zone" id="zone" data-mode="hold" aria-hidden="true">
+            <i class="u"></i><i class="d"></i><i class="l"></i><i class="r"></i><span>Desliza y mantén</span>
           </div>
           <button class="jump" id="jump" type="button" tabindex="-1">Salta</button>
         </div>

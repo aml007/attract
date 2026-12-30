@@ -171,68 +171,89 @@ main {
   display: none;
 }
 
-.pad {
+.zone {
   position: relative;
-  width: 156px;
-  height: 156px;
-  border-radius: 50%;
+  display: grid;
+  height: 100%;
+  flex: 1;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 18px;
   background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
   touch-action: none;
 }
 
-.pad i {
-  position: absolute;
-  width: 46px;
-  height: 46px;
-  border-radius: 12px;
-  background: #35304f;
+.zone span {
+  max-width: 11em;
+  pointer-events: none;
 }
 
-.pad i::after {
+.zone::after {
   position: absolute;
-  border: 9px solid transparent;
-  border-top-width: 0;
-  border-bottom: 13px solid #fff;
+  top: var(--y, 50%);
+  left: var(--x, 50%);
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #e4422e;
   content: '';
-  inset: 0;
-  width: 0;
-  height: 0;
-  margin: auto;
+  opacity: 0;
+  pointer-events: none;
+  translate: -50% -50%;
 }
 
-.pad .u {
-  top: 8px;
-  left: 55px;
+.zone.touched::after {
+  opacity: 1;
 }
 
-.pad .d {
-  bottom: 8px;
-  left: 55px;
+.zone.touched span {
+  opacity: 0;
+}
+
+.zone i {
+  position: absolute;
+  border: 11px solid transparent;
+  border-top-width: 0;
+  border-bottom: 16px solid var(--wall);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.zone .u {
+  top: 12px;
+}
+
+.zone .d {
+  bottom: 12px;
   rotate: 180deg;
 }
 
-.pad .l {
-  top: 55px;
-  left: 8px;
+.zone .l {
+  left: 14px;
   rotate: -90deg;
 }
 
-.pad .r {
-  top: 55px;
-  right: 8px;
+.zone .r {
+  right: 14px;
   rotate: 90deg;
 }
 
-.pad[data-dir='up'] .u,
-.pad[data-dir='down'] .d,
-.pad[data-dir='left'] .l,
-.pad[data-dir='right'] .r {
-  background: #e4422e;
+.zone[data-dir='up'] .u,
+.zone[data-dir='down'] .d,
+.zone[data-dir='left'] .l,
+.zone[data-dir='right'] .r {
+  opacity: 1;
+  scale: 1.35;
 }
 
 .jump {
   width: 104px;
   height: 104px;
+  flex: none;
   border: 0;
   border-radius: 50%;
   background: #e4422e;
@@ -293,16 +314,19 @@ main {
     --pad: 104px;
   }
 
+  /* The controls take all the height the screen leaves free */
+  .cabinet {
+    height: 100%;
+    grid-template-rows: auto auto minmax(var(--pad), 1fr);
+  }
+
   .touch {
     display: flex;
-    height: var(--pad);
+    max-height: 270px;
+    gap: 16px;
     align-items: center;
     justify-content: center;
     padding: 8px 0 max(8px, env(safe-area-inset-bottom));
-  }
-
-  body[data-game='belfry'] .touch {
-    justify-content: space-between;
   }
 
   .hint-keys {
@@ -321,6 +345,9 @@ main {
 
     .cabinet {
       --screen: calc((100dvh - 62px) * 0.75);
+
+      height: auto;
+      grid-template-rows: none;
     }
 
     .hud {
@@ -338,24 +365,19 @@ main {
       display: contents;
     }
 
-    .pad {
-      position: fixed;
-      bottom: 18px;
-      left: 22px;
-    }
-
     .jump {
       position: fixed;
       right: 30px;
       bottom: 30px;
     }
 
-    .strip {
+    .strip,
+    .zone {
       position: fixed;
       bottom: 18px;
       left: 14px;
       width: calc((100vw - (100dvh - 62px) * 0.75) / 2 - 30px);
-      height: 130px;
+      height: min(210px, 100dvh - 76px);
     }
   }
 }

@@ -27,7 +27,8 @@ index.html            Landing page
 assets/               Styles, landing script, images and self-hosted fonts
 shared/
   stage.js            Canvas and fixed-step loop
-  input.js            Keyboard, on-screen pad, swipes and dragging
+  input.js            Keyboard, buttons, swipes and dragging
+  touch.js            Touch area under the screen
   audio.js            Sound effects and two-voice music
   draw.js             Drawing helpers and effects
   street-grid.js      Street networks, route finding and movement
