@@ -299,7 +299,7 @@ function createGame({ sfx }) {
         return;
       }
     } else if (lane && traveller.t > 0.45 && under(lane, traveller.x, 6)) {
-      lose('¡Atropello!');
+      lose('¡Choque!');
       return;
     }
     if (stamp && stamp.row === traveller.row && Math.abs(stamp.x - traveller.x) < 18) {
