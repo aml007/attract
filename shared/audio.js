@@ -82,11 +82,10 @@ function noise({ length = 0.2, gain = 0.15, cutoff = 1200, at = 0 }) {
 }
 
 const SOUNDS = {
-  coin() {
-    tone({ type: 'triangle', from: 1480, to: 1400, length: 0.07, gain: 0.25 });
-    tone({ type: 'triangle', from: 1975, to: 1900, length: 0.3, gain: 0.2, at: 0.07 });
-    noise({ length: 0.08, gain: 0.12, cutoff: 5000, at: 0.32 });
-  },
+  start: () =>
+    [0, 7, 12].forEach((n, i) =>
+      tone({ type: 'triangle', from: 330 * 2 ** (n / 12), length: 0.16, gain: 0.2, at: i * 0.08 }),
+    ),
   step: () => tone({ type: 'triangle', from: 240, to: 180, length: 0.05, gain: 0.1 }),
   hop: () => tone({ type: 'square', from: 260, to: 520, length: 0.07, gain: 0.07 }),
   jump: () => tone({ type: 'square', from: 190, to: 560, length: 0.16, gain: 0.08 }),

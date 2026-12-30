@@ -1,6 +1,6 @@
 # Attract
 
-Five original arcade games in the spirit of the eighties, on one yellow wall. The machines play themselves until you drop a coin.
+Five original arcade games in the spirit of the eighties, on one yellow wall. The machines play themselves until you pick one.
 
 > _Attract mode_: what an arcade machine does while it waits for a player.
 

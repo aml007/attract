@@ -247,14 +247,14 @@ body {
   box-shadow: 0 1.6cqw 0 #a87b00;
 }
 
-.door {
+.base {
   position: relative;
   height: 52cqw;
   background: var(--body);
 }
 
-.door::before,
-.door::after {
+.base::before,
+.base::after {
   position: absolute;
   right: 0;
   bottom: 0;
@@ -264,62 +264,41 @@ body {
   content: '';
 }
 
-.door::before {
+.base::before {
   top: 0;
   height: auto;
   background: var(--art) center / cover;
 }
 
-.plate {
+.speaker {
   position: absolute;
-  top: 9cqw;
+  top: 10cqw;
   left: 50%;
-  display: grid;
-  width: 32cqw;
-  height: 30cqw;
-  place-items: center;
-  border-radius: 2.4cqw;
-  background: var(--ink);
+  width: 40cqw;
+  height: 28cqw;
+  border: 2.5cqw solid var(--ink);
+  border-radius: 3cqw;
+  background: radial-gradient(circle, #6d6788 0 1.1cqw, transparent 1.25cqw) center / 5cqw 5cqw var(--ink);
   translate: -50% 0;
 }
 
-.slot {
-  width: 3.4cqw;
-  height: 15cqw;
-  border: 1cqw solid #cfd3e6;
-  border-radius: 2cqw;
-  background: #000;
-  box-shadow: 0 0 0 3cqw #e4422e;
+.starting .keys i:first-child {
+  box-shadow: none;
+  transform: translateY(1.6cqw);
 }
 
-.paid .slot {
-  box-shadow:
-    0 0 0 3cqw #ffe28c,
-    0 0 9cqw 5cqw rgb(255 226 140 / 70%);
+.starting .case canvas {
+  animation: light-up 0.48s ease-out;
 }
 
-.coin {
-  position: fixed;
-  z-index: 9;
-  top: 0;
-  left: 0;
-  width: 46px;
-  height: 46px;
-  border: 4px solid #8f97ab;
-  border-radius: 50%;
-  background: #dfe3ee;
-  box-shadow: inset 0 0 0 3px #b7bdcc;
-  pointer-events: none;
+.starting .marquee {
+  animation: light-up 0.16s linear 3;
 }
 
-.coin::after {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: #6d7488;
-  font: 400 17px/1 var(--display);
-  content: '25';
+@keyframes light-up {
+  50% {
+    filter: brightness(1.35);
+  }
 }
 
 /* One stripe per game, in the colours of its machine */

@@ -83,7 +83,7 @@ if (still) {
   requestAnimationFrame(tick);
 }
 
-// A click sends a coin from the pointer to the slot, then opens the game.
+// A click presses the start button and lights the machine up, then opens the game.
 for (const machine of machines) {
   machine.addEventListener('click', (event) => {
     if (still || event.ctrlKey || event.metaKey || event.shiftKey || event.button) {
@@ -91,37 +91,12 @@ for (const machine of machines) {
     }
     event.preventDefault();
     unlockAudio();
-    play('coin');
-    const slot = machine.querySelector('.slot').getBoundingClientRect();
-    const box = machine.getBoundingClientRect();
-    const from = event.clientX
-      ? { x: event.clientX, y: event.clientY }
-      : { x: box.left + box.width / 2, y: box.top + box.height / 2 };
-    const to = { x: slot.left + slot.width / 2, y: slot.top + slot.height / 2 };
-    const coin = document.createElement('span');
-    coin.className = 'coin';
-    document.body.append(coin);
-    const at = (x, y, rest) => `translate(${x}px, ${y}px) translate(-50%, -50%) ${rest}`;
-    const flight = coin.animate(
-      [
-        { transform: at(from.x, from.y, 'scale(.4)'), easing: 'ease-out' },
-        {
-          transform: at((from.x + to.x) / 2, Math.min(from.y, to.y) - 46, 'scale(1.15) rotateY(200deg)'),
-          easing: 'ease-in',
-        },
-        { transform: at(to.x, to.y, 'scale(.8) rotateY(360deg)'), offset: 0.82 },
-        { transform: at(to.x, to.y, 'scale(.8) rotateY(450deg)') },
-      ],
-      { duration: 620, fill: 'forwards' },
-    );
-    machine.classList.add('paid');
-    flight.finished.then(() => {
-      coin.remove();
-      location.href = machine.href;
-    });
+    play('start');
+    machine.classList.add('starting');
+    setTimeout(() => (location.href = machine.href), 480);
   });
 }
-addEventListener('pageshow', () => machines.forEach((machine) => machine.classList.remove('paid')));
+addEventListener('pageshow', () => machines.forEach((machine) => machine.classList.remove('starting')));
 
 const sound = document.getElementById('sound');
 const paintSound = () => {

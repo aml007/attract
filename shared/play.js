@@ -52,7 +52,7 @@ function setState(next) {
 
 function start() {
   unlockAudio();
-  play('coin');
+  play('start');
   game = definition.createGame({ sfx: play });
   input.reset();
   music.rewind();

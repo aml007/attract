@@ -18,7 +18,7 @@ test('the landing page shows five machines without sideways scroll', async ({ pa
   expect(errors).toEqual([]);
 });
 
-test('a coin opens the machine', async ({ page }) => {
+test('a click opens the machine', async ({ page }) => {
   await page.goto('/index.html');
   await page.waitForFunction(() => document.querySelector('.machine canvas').width !== 360);
   await page.locator('.machine').first().click();
