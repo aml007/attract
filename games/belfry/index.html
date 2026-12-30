@@ -27,8 +27,8 @@
       crossorigin
     />
     <link rel="stylesheet" href="../../assets/base.css" />
-    <link rel="stylesheet" href="../../assets/play.css?v=10" />
-    <script type="module" src="../../shared/play.js?v=10"></script>
+    <link rel="stylesheet" href="../../assets/play.css?v=11" />
+    <script type="module" src="../../shared/play.js?v=11"></script>
   </head>
   <body data-game="belfry" data-state="demo">
     <header class="bar">
@@ -61,6 +61,8 @@
           <li>Reúne las tres pesas y sube a la campana.</li>
           <li>Salta los carros mecánicos para sumar puntos.</li>
           <li>Una guía que parpadea avisa de un engranaje.</li>
+          <li>Los huecos se saltan solos al correr.</li>
+          <li>Si caes, vuelves a la última escalera que usaste.</li>
           <li>
             <kbd>←</kbd> <kbd>→</kbd> para correr, <kbd>↑</kbd> <kbd>↓</kbd> en las escaleras, <kbd>Espacio</kbd> o
             <kbd>↑</kbd> para saltar.
@@ -105,8 +107,8 @@
             <p id="overlay-text">
               Reúne tres pesas y toca la campana antes de medianoche.
               <span class="hint-touch"
-                >Con un solo dedo: desliza y mantén para correr, súbelo rápido para saltar o trepar por una escalera. Un
-                toque también salta.</span
+                >Con un solo dedo: desliza y mantén para correr. Sube el dedo para saltar o para trepar por la escalera
+                iluminada. Los huecos se saltan solos.</span
               >
             </p>
             <button class="button" id="start" type="button">Jugar</button>

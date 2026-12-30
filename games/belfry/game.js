@@ -4,7 +4,7 @@ import { TALL } from '../../shared/stage.js';
 const FLOOR_Y = [450, 380, 310, 240, 170, 100];
 const LEFT = 24;
 const RIGHT = 336;
-const NIGHT = 70;
+const NIGHT = 90;
 
 /**
  * floors: standing spans from bottom to top. ladders: [x, floor they start from]. weights and carriages: [x..., floor].
@@ -415,13 +415,16 @@ function createGame({ sfx, view = TALL, level = 1 }) {
   let buffered = 0;
   let spent = false;
   let springy = false;
+  let checkpoint = null;
   let lastStrike = 0;
 
-  const spawn = () => ({ x: 180, y: FLOOR_Y[0], vx: 0, vy: 0, ground: true, ladder: null, coyote: 0 });
+  const spawn = () => ({ x: 180, y: FLOOR_Y[0], ...checkpoint, vx: 0, vy: 0, ground: true, ladder: null, coyote: 0 });
 
   function load() {
     tower = TOWERS[(game.level - 1) % TOWERS.length];
-    pace = 1 + Math.min(0.5, Math.floor((game.level - 1) / TOWERS.length) * 0.18 + (game.level - 1) * 0.03);
+    // The first towers run slow, then the clock picks up speed
+    pace = Math.min(1.5, 0.78 + (game.level - 1) * 0.07);
+    checkpoint = null;
     weights = tower.weights.map(([x, floor]) => ({ x, y: FLOOR_Y[floor], floor, taken: false }));
     clock = 0;
     revive();
@@ -430,7 +433,7 @@ function createGame({ sfx, view = TALL, level = 1 }) {
   function revive() {
     body = spawn();
     pause = 1;
-    safe = 1.6;
+    safe = 2.4;
     ringing = 0;
     buffered = 0;
     jumped = new Set();
@@ -488,7 +491,7 @@ function createGame({ sfx, view = TALL, level = 1 }) {
   }
 
   const touches = (who, hazard) =>
-    Math.abs(who.x - hazard.x) < 5 + hazard.rx && Math.abs(who.y - 12 - (hazard.y + hazard.cy)) < 10 + hazard.ry;
+    Math.abs(who.x - hazard.x) < 3 + hazard.rx && Math.abs(who.y - 12 - (hazard.y + hazard.cy)) < 8 + hazard.ry;
 
   const spanUnder = (x, y) => {
     const floor = FLOOR_Y.indexOf(y);
@@ -498,7 +501,7 @@ function createGame({ sfx, view = TALL, level = 1 }) {
   const ladderFor = (who, up) =>
     tower.ladders.find(
       ([x, floor]) =>
-        Math.abs(who.x - x) < 14 &&
+        Math.abs(who.x - x) < (Math.abs(who.vx) > 50 ? 17 : 23) &&
         (up
           ? who.y > FLOOR_Y[floor + 1] + 3 && who.y <= FLOOR_Y[floor] + 1
           : who.ground && Math.abs(who.y - FLOOR_Y[floor + 1]) < 1),
@@ -507,28 +510,33 @@ function createGame({ sfx, view = TALL, level = 1 }) {
   /** Moves a body one step. The computer player uses it too, to look ahead. */
   function move(who, pad, dt) {
     if (who.ladder) {
-      const [, floor] = who.ladder;
+      const [x, floor] = who.ladder;
+      who.x += (x - who.x) * Math.min(1, dt * 16);
       who.y += ((pad.down ? 1 : 0) - (pad.up ? 1 : 0)) * 82 * dt;
       if (who.y <= FLOOR_Y[floor + 1] || who.y >= FLOOR_Y[floor]) {
         who.y = clamp(who.y, FLOOR_Y[floor + 1], FLOOR_Y[floor]);
         who.ladder = null;
         who.ground = true;
+        who.landed = true;
       }
       who.vy = 0;
       return;
     }
     const target = ((pad.right ? 1 : 0) - (pad.left ? 1 : 0)) * 96;
-    who.vx += (target - who.vx) * Math.min(1, dt * (who.ground ? 18 : 9));
+    who.vx += (target - who.vx) * Math.min(1, dt * (who.ground ? 22 : 14));
     who.x = clamp(who.x + who.vx * dt, LEFT + 6, RIGHT - 6);
-    who.coyote = who.ground ? 0.09 : who.coyote - dt;
+    who.coyote = who.ground ? 0.13 : who.coyote - dt;
     if (pad.up || pad.down) {
       const ladder = ladderFor(who, pad.up);
       if (ladder) {
-        Object.assign(who, { ladder, x: ladder[0], vx: 0, vy: 0, ground: false });
+        Object.assign(who, { ladder, vx: 0, vy: 0, ground: false });
         return;
       }
     }
-    if (pad.jump && who.coyote > 0) {
+    // Running off an edge hops over the gap by itself
+    const ahead = Math.sign(target);
+    const edge = who.ground && ahead && !spanUnder(who.x + ahead * 5, who.y) && spanUnder(who.x + ahead * 46, who.y);
+    if ((pad.jump || edge) && who.coyote > 0) {
       Object.assign(who, { vy: -236, ground: false, coyote: 0, leapt: true });
     }
     if (who.ground && !spanUnder(who.x, who.y)) {
@@ -580,22 +588,27 @@ function createGame({ sfx, view = TALL, level = 1 }) {
     }
     safe = Math.max(0, safe - dt);
     clock += dt;
-    buffered = input.taps.includes('action') ? 0.12 : buffered - dt;
+    buffered = input.taps.includes('action') ? 0.18 : buffered - dt;
     const wasGround = body.ground;
     // Up climbs when there is a ladder at hand and jumps everywhere else
     if (input.taps.includes('up') && !body.ladder && !ladderFor(body, true)) {
-      buffered = 0.12;
+      buffered = 0.18;
       spent = true;
     }
     spent &&= Boolean(input.held.up);
     move(body, { ...input.held, up: input.held.up && !spent, jump: buffered > 0 }, dt);
+    if (body.landed) {
+      // A fall later on brings you back here, not to the ground floor
+      body.landed = false;
+      checkpoint = { x: body.x, y: body.y };
+    }
     // Letting go early makes a shorter jump
     if (springy && body.vy < -110 && !body.ground && !input.held.action) {
       body.vy = -110;
     }
     if (body.leapt) {
       body.leapt = false;
-      springy = Boolean(input.held.action);
+      springy = Boolean(input.held.action && buffered > 0);
       buffered = 0;
       sfx('jump');
     }
@@ -711,6 +724,16 @@ function createGame({ sfx, view = TALL, level = 1 }) {
       for (let y = top + 8; y < FLOOR_Y[floor]; y += 10) {
         line(ctx, [x - 7, y, x + 7, y], '#a3957d', 2.2);
       }
+    }
+    const near = body.ground && !ringing && (ladderFor(body, true) ?? ladderFor(body, false));
+    if (near) {
+      // Shows which ladder answers now, and which way it goes
+      const up = FLOOR_Y[near[1]] === body.y;
+      const tip = (up ? body.y - 44 : body.y + 26) + Math.sin(time * 7) * 2;
+      const way = up ? 1 : -1;
+      line(ctx, [near[0] - 7, FLOOR_Y[near[1] + 1], near[0] - 7, FLOOR_Y[near[1]]], '#e9bd5b', 2.6);
+      line(ctx, [near[0] + 7, FLOOR_Y[near[1] + 1], near[0] + 7, FLOOR_Y[near[1]]], '#e9bd5b', 2.6);
+      line(ctx, [near[0] - 5, tip + 5 * way, near[0], tip, near[0] + 5, tip + 5 * way], '#fff0c2', 2.6);
     }
     tower.floors.forEach((spans, floor) => {
       for (const [from, to] of spans) {

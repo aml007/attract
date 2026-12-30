@@ -22,35 +22,57 @@ const songs = {
   ],
 };
 
-/** A hard-shell cabin case on wheels. It leans into every move. */
-function drawCase(ctx, x, y, { lift = 0, squash = 1, look = 0 } = {}) {
+/** The traveller: a hard-shell case with short legs and very little patience. */
+function drawCase(ctx, x, y, { lift = 0, squash = 1, look = 0, blink = false, late = false } = {}) {
   ctx.save();
   ctx.translate(x, y);
   ctx.fillStyle = 'rgba(8,20,24,.35)';
   ctx.beginPath();
-  ctx.ellipse(0, 13, 10 - lift * 0.2, 3, 0, 0, 7);
+  ctx.ellipse(0, 14, 10 - lift * 0.2, 3, 0, 0, 7);
   ctx.fill();
   ctx.translate(0, -lift);
   ctx.rotate(look * 0.12);
   ctx.scale(2 - squash, squash);
-  // Telescopic handle
-  line(ctx, [-4, -11, -4, -18, 4, -18, 4, -11], '#c4ccce', 1.8);
-  line(ctx, [-3, -18, 3, -18], INK, 2.8);
-  for (const wheel of [-6.5, 6.5]) {
-    disc(ctx, wheel, 12, 2.2, INK);
+  // Legs kick out in the air
+  const kick = Math.min(4, lift * 0.45);
+  for (const side of [-1, 1]) {
+    line(ctx, [side * 4.6, 8, side * (4.6 + kick), 13], INK, 2.6);
+    line(ctx, [side * (4.6 + kick), 13, side * (4.6 + kick) + 2.4, 13], INK, 2.8);
   }
-  box(ctx, -10, -12, 20, 23, 3, '#b8322a');
-  box(ctx, 5.5, -12, 4.5, 23, 2.5, '#8c231e');
-  for (const rib of [-6, -2, 2]) {
-    line(ctx, [rib, -9, rib, 8], '#d65a4c', 1.1);
+  line(ctx, [-4, -12, -4, -17.5, 4, -17.5, 4, -12], '#c4ccce', 1.8);
+  line(ctx, [-3, -17.5, 3, -17.5], INK, 2.8);
+  box(ctx, -11, -13, 22, 23, 4, '#b8322a');
+  box(ctx, 6, -13, 5, 23, 3, '#8c231e');
+  for (const rib of [-7, -2.5, 2]) {
+    line(ctx, [rib, 3.4, rib, 7.4], '#d65a4c', 1.1);
   }
-  box(ctx, -10, -1.4, 20, 1.6, 0, '#6f1a16');
-  box(ctx, -2.2, -3, 4.4, 4.6, 0.8, '#d9c38a');
+  box(ctx, -11, 1, 22, 1.5, 0, '#6f1a16');
+  // Heavy-lidded eyes; they open wide when time runs out
+  for (const side of [-1, 1]) {
+    const ex = side * 4 - 0.4;
+    if (blink) {
+      line(ctx, [ex - 2.4, -5, ex + 2.4, -5], INK, 1.5);
+      continue;
+    }
+    disc(ctx, ex, -5, 3.3, '#f3efe4');
+    disc(ctx, ex + look * 1.3, -4.4, 1.5, INK);
+    if (late) {
+      line(ctx, [ex - 2.6, -10 - side * 0.6, ex + 2.6, -10 + side * 0.6], INK, 1.5);
+    } else {
+      ctx.fillStyle = '#8c231e';
+      ctx.beginPath();
+      ctx.arc(ex, -5, 3.6, Math.PI, Math.PI * 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillRect(ex - 3.6, -5.4, 7.2, 0.9);
+    }
+  }
+  line(ctx, late ? [-1.6, -0.6, 1.2, -0.6] : [-2, -0.4, 1.8, -0.9], INK, 1.3);
   // Airline tag
-  line(ctx, [3.4, -13, 8, -10], '#ece6d6', 1.2);
-  box(ctx, 6.4, -10, 4, 6.4, 0.6, '#ece6d6');
-  line(ctx, [7.4, -8, 9.4, -8], INK, 0.8);
-  line(ctx, [7.4, -6.2, 9.4, -6.2], INK, 0.8);
+  line(ctx, [4, -14, 9, -10.5], '#ece6d6', 1.2);
+  box(ctx, 8, -10.5, 4, 6.4, 0.6, '#ece6d6');
+  line(ctx, [9, -8.4, 11, -8.4], INK, 0.8);
+  line(ctx, [9, -6.6, 11, -6.6], INK, 0.8);
   ctx.restore();
 }
 
@@ -415,7 +437,9 @@ function createGame({ sfx, view = TALL, level = 1 }) {
       drawCase(ctx, x, y, {
         lift: Math.sin(t * Math.PI) * 9,
         squash: traveller.squash,
-        look: traveller.look * (1 - t),
+        look: traveller.look * (1 - t * 0.6),
+        blink: time % 3.4 < 0.12,
+        late: clock < allowance() * 0.3,
       });
     }
     fx.draw(ctx);
@@ -519,7 +543,11 @@ export default {
     const beat = (time * 0.7) % 1;
     ctx.save();
     ctx.scale(1.5, 1.5);
-    drawCase(ctx, 0, 0, { lift: Math.sin(Math.min(1, beat * 2) * Math.PI) * 5 });
+    drawCase(ctx, 0, 0, {
+      lift: Math.sin(Math.min(1, beat * 2) * Math.PI) * 5,
+      look: Math.sin(time * 0.6) * 0.8,
+      blink: beat > 0.94,
+    });
     ctx.restore();
   },
 };

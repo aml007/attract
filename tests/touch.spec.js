@@ -124,3 +124,42 @@ test('one thumb is enough to run, jump and stop', async ({ page }) => {
   expect(seen.stopped).toBe(true);
   expect(seen.tap).toEqual(['action']);
 });
+
+test('Campanario can be cleared with one clumsy thumb', async ({ page }) => {
+  await page.goto('/index.html');
+  const cleared = await page.evaluate(async () => {
+    const { default: definition } = await import('/games/belfry/game.js');
+    const { createInput } = await import('/shared/input.js');
+    let wins = 0;
+    for (let round = 0; round < 12; round++) {
+      const play = definition.createGame({ sfx() {} });
+      const wish = createInput();
+      const input = createInput();
+      const queue = [];
+      for (let step = 0; step < 60 * 240 && !play.over && play.level < 2; step++) {
+        // The thumb reacts a tenth of a second late and never holds the jump
+        play.think(wish);
+        queue.push({ held: { ...wish.held }, tap: wish.taps.includes('action') });
+        wish.endStep();
+        const late = queue.length > 6 + (round % 3) ? queue.shift() : null;
+        if (late) {
+          for (const name of ['left', 'right', 'up', 'down']) {
+            if (late.held[name] && !input.held[name]) {
+              input.press(name);
+            } else if (!late.held[name]) {
+              input.release(name);
+            }
+          }
+          if (late.tap) {
+            input.tap('action');
+          }
+        }
+        play.update(1 / 60, input);
+        input.endStep();
+      }
+      wins += play.level > 1 ? 1 : 0;
+    }
+    return wins;
+  });
+  expect(cleared).toBeGreaterThanOrEqual(6);
+});

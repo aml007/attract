@@ -102,10 +102,11 @@ export function bindZone(zone, input, mode) {
   }
 }
 
-const RUN = 12;
-const FLICK = 26;
-const EASE_BACK = 12;
-const SETTLE = 300;
+const RUN = 8;
+const TRAIL = 14;
+const FLICK = 18;
+const EASE_BACK = 10;
+const SETTLE = 260;
 
 /**
  * One-thumb control for running and jumping. Sideways and up-down are read apart, so an upward flick
@@ -163,7 +164,8 @@ export function bindRunner(zone, input) {
     if (Math.abs(sideways) > RUN) {
       finger.moved = true;
       across = set(across, sideways < 0 ? 'left' : 'right');
-      finger.x = x - Math.sign(sideways) * Math.min(Math.abs(sideways), LEASH);
+      // The centre stays close behind, so turning round takes a short stroke
+      finger.x = x - Math.sign(sideways) * Math.min(Math.abs(sideways), TRAIL);
     }
     if (along) {
       // Stays up or down until the thumb clearly comes back
