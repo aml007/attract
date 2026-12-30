@@ -111,7 +111,7 @@ body {
   --letters: #e9bd5b;
 }
 
-[data-game='counterform'] {
+[data-game='compass'] {
   --backdrop: #eceeed;
   --body: #d43a27;
   --trim: #eceeed;
@@ -169,11 +169,11 @@ body {
   clip-path: polygon(0 100%, 0 45%, 50% 0, 100% 45%, 100% 100%);
 }
 
-[data-game='counterform'] .marquee {
+[data-game='compass'] .marquee {
   height: 30cqw;
   padding-top: 9cqw;
   clip-path: polygon(0 36%, 62% 36%, 62% 0, 100% 0, 100% 100%, 0 100%);
-  font-size: 10.6cqw;
+  font-size: 13cqw;
 }
 
 [data-game='carry-on'] .marquee {
@@ -356,7 +356,7 @@ body {
   border-radius: 50% 50% 0 0;
 }
 
-.game[data-game='counterform'] .picture {
+.game[data-game='compass'] .picture {
   border-radius: 0;
 }
 

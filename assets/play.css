@@ -32,7 +32,7 @@ body[data-game='belfry'] {
   --on: #11141c;
 }
 
-body[data-game='counterform'] {
+body[data-game='compass'] {
   --body: #d43a27;
   --trim: #eceeed;
   --on: #fff;
@@ -294,7 +294,7 @@ main {
     --pad: 172px;
   }
 
-  body[data-game='counterform'] {
+  body[data-game='compass'] {
     --pad: 104px;
   }
 

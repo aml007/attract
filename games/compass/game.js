@@ -655,8 +655,8 @@ function createGame({ sfx, view = TALL, level = 1 }) {
 }
 
 export default {
-  slug: 'counterform',
-  title: 'Contraforma',
+  slug: 'compass',
+  title: 'Compás',
   controls: 'drag',
   wide: { w: 480, h: 360 },
   song: songs,
