@@ -22,7 +22,7 @@
       crossorigin
     />
     <link rel="stylesheet" href="../../assets/base.css" />
-    <link rel="stylesheet" href="../../assets/play.css" />
+    <link rel="stylesheet" href="../../assets/play.css?v=2" />
     <script type="module" src="../../shared/play.js?v=2"></script>
   </head>
   <body data-game="paper-flock" data-state="demo">
@@ -98,7 +98,9 @@
           </div>
         </div>
         <div class="touch">
-          <div class="strip" id="strip" aria-hidden="true">Desliza aquí</div>
+          <div class="strip" id="strip" aria-hidden="true">
+            <i class="l"></i><span>Desliza para mover y disparar</span><i class="r"></i>
+          </div>
         </div>
       </section>
       <nav class="side others" aria-label="Otras máquinas">
