@@ -111,11 +111,11 @@ body {
   --letters: #e9bd5b;
 }
 
-[data-game='compass'] {
-  --backdrop: #eceeed;
-  --body: #d43a27;
-  --trim: #eceeed;
-  --letters: #16161a;
+[data-game='perihelion'] {
+  --backdrop: #1b1833;
+  --body: #a83a2a;
+  --trim: #ece5d3;
+  --letters: #1b1833;
 }
 
 [data-game='carry-on'] {
@@ -169,11 +169,11 @@ body {
   clip-path: polygon(0 100%, 0 45%, 50% 0, 100% 45%, 100% 100%);
 }
 
-[data-game='compass'] .marquee {
-  height: 30cqw;
-  padding-top: 9cqw;
-  clip-path: polygon(0 36%, 62% 36%, 62% 0, 100% 0, 100% 100%, 0 100%);
-  font-size: 13cqw;
+[data-game='perihelion'] .marquee {
+  height: 31cqw;
+  padding-top: 10cqw;
+  clip-path: polygon(0 48%, 100% 0, 100% 100%, 0 100%);
+  font-size: 12.4cqw;
 }
 
 [data-game='carry-on'] .marquee {
@@ -356,7 +356,7 @@ body {
   border-radius: 50% 50% 0 0;
 }
 
-.game[data-game='compass'] .picture {
+.game[data-game='perihelion'] .picture {
   border-radius: 0;
 }
 

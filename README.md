@@ -6,13 +6,13 @@ Five original arcade games in the spirit of the eighties, on one yellow wall. Th
 
 **Live:** https://aml007.github.io/attract/
 
-| Game             | Genre               | Folder              | The twist                                                           |
-| ---------------- | ------------------- | ------------------- | ------------------------------------------------------------------- |
-| Candil           | Maze                | `games/lamplighter` | Walk around a whole block to light it and dazzle moths              |
-| Último tranvía   | Maze                | `games/last-tram`   | A cab at each end, and every passenger makes you longer             |
-| Campanario       | Climbing platformer | `games/belfry`      | Every hazard keeps time with the clock                              |
-| Compás           | Formation shooter   | `games/compass`     | Every figure you break leaves a print, and the prints make a poster |
-| Equipaje de mano | Lane crossing       | `games/carry-on`    | Each gate opens the next one on the opposite side                   |
+| Game             | Genre               | Folder              | The twist                                                                  |
+| ---------------- | ------------------- | ------------------- | -------------------------------------------------------------------------- |
+| Candil           | Maze                | `games/lamplighter` | Walk around a whole block to light it and dazzle moths                     |
+| Último tranvía   | Maze                | `games/last-tram`   | A cab at each end, and every passenger makes you longer                    |
+| Campanario       | Climbing platformer | `games/belfry`      | Every hazard keeps time with the clock                                     |
+| Perihelio        | Formation shooter   | `games/perihelion`  | Failing reactors overload their wingmen, and a mothership every five waves |
+| Equipaje de mano | Lane crossing       | `games/carry-on`    | Each gate opens the next one on the opposite side                          |
 
 Names, characters, levels, art and music are original. The interface is in Spanish; the code is in English.
 

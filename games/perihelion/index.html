@@ -2,22 +2,16 @@
 <html lang="es">
   <head>
     <meta charset="utf-8" />
-    <title>Compás | Attract</title>
-    <meta
-      name="description"
-      content="Geometría en formación: rompe las figuras y compón tu propio cartel. Juego original de Attract."
-    />
+    <title>Perihelio | Attract</title>
+    <meta name="description" content="Combate espacial al borde de una estrella. Juego original de Attract." />
     <meta name="author" content="Alberto M.L." />
-    <meta property="og:title" content="Compás | Attract" />
-    <meta
-      property="og:description"
-      content="Geometría en formación: rompe las figuras y compón tu propio cartel. Juego original de Attract."
-    />
+    <meta property="og:title" content="Perihelio | Attract" />
+    <meta property="og:description" content="Combate espacial al borde de una estrella. Juego original de Attract." />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://aml007.github.io/attract/games/compass/" />
+    <meta property="og:url" content="https://aml007.github.io/attract/games/perihelion/" />
     <meta property="og:image" content="https://aml007.github.io/attract/assets/images/social.png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#eceeed" />
+    <meta name="theme-color" content="#ece5d3" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <link rel="icon" href="../../assets/images/icon.svg" type="image/svg+xml" />
     <link rel="manifest" href="../../manifest.webmanifest" />
@@ -33,16 +27,16 @@
       crossorigin
     />
     <link rel="stylesheet" href="../../assets/base.css" />
-    <link rel="stylesheet" href="../../assets/play.css?v=8" />
-    <script type="module" src="../../shared/play.js?v=8"></script>
+    <link rel="stylesheet" href="../../assets/play.css?v=9" />
+    <script type="module" src="../../shared/play.js?v=9"></script>
   </head>
-  <body data-game="compass" data-state="demo">
+  <body data-game="perihelion" data-state="demo">
     <header class="bar">
       <a class="icon-button" href="../../index.html" aria-label="Volver a las máquinas">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7" /></svg>
       </a>
       <span class="spacer"></span>
-      <h1>Compás</h1>
+      <h1>Perihelio</h1>
       <button class="icon-button" id="pause" type="button" aria-pressed="false" aria-label="Pausar" disabled>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path class="bars" d="M9 6v12M15 6v12" />
@@ -64,11 +58,12 @@
       <section class="side" aria-label="Cómo se juega">
         <h2>Cómo se juega</h2>
         <ul>
-          <li>Apunta a los grupos de la misma figura.</li>
-          <li>Una cadena de cuatro suelta el tríptico: tres trazos a la vez.</li>
-          <li>Los anillos concéntricos rompen todo lo que tienen cerca.</li>
-          <li>Las figuras con marco aguantan dos impactos. Las que tienen media sombra van a por ti.</li>
-          <li><kbd>←</kbd> <kbd>→</kbd> para moverte, <kbd>Espacio</kbd> para lanzar.</li>
+          <li>Apunta a los grupos del mismo escuadrón: sus reactores se sobrecargan en cadena.</li>
+          <li>Una cadena de cuatro suelta el triple haz.</li>
+          <li>La sonda solar que cruza el campo hace estallar todo lo que tiene cerca.</li>
+          <li>Las escoltas con escudo aguantan dos impactos.</li>
+          <li>Cada cinco oleadas llega la nodriza: primero los reactores, luego el núcleo.</li>
+          <li><kbd>←</kbd> <kbd>→</kbd> para moverte, <kbd>Espacio</kbd> para disparar.</li>
           <li><kbd>P</kbd> pausa, <kbd>M</kbd> sonido</li>
         </ul>
       </section>
@@ -99,13 +94,13 @@
             height="480"
             tabindex="-1"
             role="img"
-            aria-label="Pantalla de Compás"
+            aria-label="Pantalla de Perihelio"
           ></canvas>
           <div class="overlay" id="overlay">
-            <h2 id="overlay-title">Compás</h2>
+            <h2 id="overlay-title">Perihelio</h2>
             <p id="overlay-text">
-              Rompe las figuras en cadena. Cada una deja su huella en el cartel.
-              <span class="hint-touch">Desliza el dedo en la zona oscura: los trazos salen solos.</span>
+              Derriba los escuadrones en cadena antes de que caigan sobre ti.
+              <span class="hint-touch">Desliza el dedo en la zona oscura: la nave dispara sola.</span>
             </p>
             <button class="button" id="start" type="button">Jugar</button>
             <button class="button plain" id="restart" type="button" hidden>Empezar de nuevo</button>
@@ -114,7 +109,7 @@
         </div>
         <div class="touch">
           <div class="strip" id="strip" aria-hidden="true">
-            <i class="l"></i><span>Desliza para mover y lanzar</span><i class="r"></i>
+            <i class="l"></i><span>Desliza para volar y disparar</span><i class="r"></i>
           </div>
         </div>
       </section>

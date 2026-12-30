@@ -32,9 +32,9 @@ body[data-game='belfry'] {
   --on: #11141c;
 }
 
-body[data-game='compass'] {
-  --body: #d43a27;
-  --trim: #eceeed;
+body[data-game='perihelion'] {
+  --body: #a83a2a;
+  --trim: #ece5d3;
   --on: #fff;
 }
 
@@ -294,7 +294,7 @@ main {
     --pad: 172px;
   }
 
-  body[data-game='compass'] {
+  body[data-game='perihelion'] {
     --pad: 104px;
   }
 
