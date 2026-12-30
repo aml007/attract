@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Attract</title>
+    <meta
+      name="description"
+      content="Cinco juegos arcade originales con el espíritu de los ochenta. Para móvil y ordenador, hechos con HTML, CSS y JavaScript."
+    />
+    <meta name="author" content="Alberto M.L." />
+    <meta property="og:title" content="Attract" />
+    <meta
+      property="og:description"
+      content="Cinco juegos arcade originales con el espíritu de los ochenta. Para móvil y ordenador, hechos con HTML, CSS y JavaScript."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://aml007.github.io/attract/" />
+    <meta property="og:image" content="https://aml007.github.io/attract/assets/images/social.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#f9c623" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" href="assets/images/icon.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      href="assets/fonts/dela-gothic-one-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="assets/base.css" />
+    <link rel="stylesheet" href="assets/home.css" />
+    <script type="module" src="assets/home.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <span class="brand"><img src="assets/images/icon.svg" width="34" height="34" alt="" />Attract</span>
+      <button class="icon-button" id="sound" type="button" aria-pressed="true" aria-label="Quitar el sonido">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+          <path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" />
+          <path class="off" d="m16 9.5 5 5m0-5-5 5" />
+        </svg>
+      </button>
+    </header>
+    <main>
+      <div class="room">
+        <div class="pitch">
+          <h1>Cinco máquinas esperan tu moneda</h1>
+          <p>
+            Juegos originales con el espíritu de los ochenta: se entienden en diez segundos y siempre piden otra
+            partida.
+          </p>
+        </div>
+        <nav class="row" aria-label="Máquinas">
+          <a class="machine" data-game="lamplighter" href="games/lamplighter/index.html" aria-label="Jugar a Farolero">
+            <span class="marquee">Farolero</span>
+            <div class="case"><canvas width="360" height="480" aria-hidden="true"></canvas></div>
+            <div class="panel">
+              <span class="stick"></span><span class="keys"><i></i><i></i></span>
+            </div>
+            <div class="door" style="--art: url('images/art-lamplighter.svg')">
+              <div class="plate"><span class="slot"></span></div>
+            </div>
+          </a>
+          <a
+            class="machine"
+            data-game="last-tram"
+            href="games/last-tram/index.html"
+            aria-label="Jugar a Último tranvía"
+          >
+            <span class="marquee">Último<br />tranvía</span>
+            <div class="case"><canvas width="360" height="480" aria-hidden="true"></canvas></div>
+            <div class="panel">
+              <span class="stick"></span><span class="keys"><i></i><i></i></span>
+            </div>
+            <div class="door" style="--art: url('images/art-last-tram.svg')">
+              <div class="plate"><span class="slot"></span></div>
+            </div>
+          </a>
+          <a class="machine" data-game="belfry" href="games/belfry/index.html" aria-label="Jugar a Campanario">
+            <span class="marquee">Campanario</span>
+            <div class="case"><canvas width="360" height="480" aria-hidden="true"></canvas></div>
+            <div class="panel">
+              <span class="stick"></span><span class="keys"><i></i><i></i></span>
+            </div>
+            <div class="door" style="--art: url('images/art-belfry.svg')">
+              <div class="plate"><span class="slot"></span></div>
+            </div>
+          </a>
+          <a class="machine" data-game="paper-flock" href="games/paper-flock/index.html" aria-label="Jugar a Pajaritas">
+            <span class="marquee">Pajaritas</span>
+            <div class="case"><canvas width="360" height="480" aria-hidden="true"></canvas></div>
+            <div class="panel">
+              <span class="stick"></span><span class="keys"><i></i><i></i></span>
+            </div>
+            <div class="door" style="--art: url('images/art-paper-flock.svg')">
+              <div class="plate"><span class="slot"></span></div>
+            </div>
+          </a>
+          <a
+            class="machine"
+            data-game="carry-on"
+            href="games/carry-on/index.html"
+            aria-label="Jugar a Equipaje de mano"
+          >
+            <span class="marquee">Equipaje<br />de mano</span>
+            <div class="case"><canvas width="360" height="480" aria-hidden="true"></canvas></div>
+            <div class="panel">
+              <span class="stick"></span><span class="keys"><i></i><i></i></span>
+            </div>
+            <div class="door" style="--art: url('images/art-carry-on.svg')">
+              <div class="plate"><span class="slot"></span></div>
+            </div>
+          </a>
+        </nav>
+      </div>
+      <section class="game" id="lamplighter" data-game="lamplighter">
+        <div>
+          <h2>Farolero</h2>
+          <p>
+            Por donde pasas, la calle se enciende. Rodea una manzana entera y sus ventanas se iluminan de golpe: el
+            fogonazo deslumbra a las polillas cercanas y puedes atraparlas. La polilla lila apaga lo que dejes a medias.
+          </p>
+          <p class="best" data-best="lamplighter" hidden></p>
+          <a class="button" href="games/lamplighter/index.html">Jugar a Farolero</a>
+        </div>
+        <div class="picture"><canvas width="360" height="480" aria-hidden="true"></canvas></div>
+      </section>
+      <section class="game" id="last-tram" data-game="last-tram">
+        <div>
+          <h2>Último tranvía</h2>
+          <p>
+            Tu tranvía no da marcha atrás, pero frena. Cada viajero suma un vagón: cuantos más lleves del mismo color,
+            más vale la entrega y más cola tienes que proteger. Los tranvías grises avisan con una flecha antes de
+            girar.
+          </p>
+          <p class="best" data-best="last-tram" hidden></p>
+          <a class="button" href="games/last-tram/index.html">Jugar a Último tranvía</a>
+        </div>
+        <div class="picture"><canvas width="360" height="480" aria-hidden="true"></canvas></div>
+      </section>
+      <section class="game" id="belfry" data-game="belfry">
+        <div>
+          <h2>Campanario</h2>
+          <p>
+            La torre es un reloj por dentro. Reúne las tres pesas, esquiva péndulos, ratones de cuerda y engranajes que
+            caen, y toca la campana antes de que las agujas del fondo se junten. Todo se mueve a compás: escúchalo y
+            cruza.
+          </p>
+          <p class="best" data-best="belfry" hidden></p>
+          <a class="button" href="games/belfry/index.html">Jugar a Campanario</a>
+        </div>
+        <div class="picture"><canvas width="360" height="480" aria-hidden="true"></canvas></div>
+      </section>
+      <section class="game" id="paper-flock" data-game="paper-flock">
+        <div>
+          <h2>Pajaritas</h2>
+          <p>
+            La tinta salpica: al alcanzar una pajarita, la mancha salta a las vecinas del mismo color. Busca los grupos,
+            encadena salpicaduras y recoge el cartucho rojo para escribir con triple trazo. Las grullas aguantan dos
+            gotas.
+          </p>
+          <p class="best" data-best="paper-flock" hidden></p>
+          <a class="button" href="games/paper-flock/index.html">Jugar a Pajaritas</a>
+        </div>
+        <div class="picture"><canvas width="360" height="480" aria-hidden="true"></canvas></div>
+      </section>
+      <section class="game" id="carry-on" data-game="carry-on">
+        <div>
+          <h2>Equipaje de mano</h2>
+          <p>
+            Cruza la terminal entre carros y pulidoras, y salta de bandeja en bandeja sobre el foso de clasificación. Al
+            llegar a la puerta iluminada se abre otra en el lado contrario, así que toca volver. Las cintas que
+            parpadean van a cambiar de sentido.
+          </p>
+          <p class="best" data-best="carry-on" hidden></p>
+          <a class="button" href="games/carry-on/index.html">Jugar a Equipaje de mano</a>
+        </div>
+        <div class="picture"><canvas width="360" height="480" aria-hidden="true"></canvas></div>
+      </section>
+      <section class="manual" id="controls">
+        <h2>Mandos</h2>
+        <dl>
+          <div>
+            <dt>En el móvil</dt>
+            <dd>
+              Cruceta en pantalla o gestos sobre el juego. En Pajaritas, arrastra el dedo y la pluma dispara sola.
+            </dd>
+          </div>
+          <div>
+            <dt>En el ordenador</dt>
+            <dd>
+              Flechas o WASD para moverte y espacio para saltar o disparar. P pausa, M quita el sonido y R empieza de
+              nuevo.
+            </dd>
+          </div>
+          <div>
+            <dt>Tus récords</dt>
+            <dd>Se guardan solo en este navegador. No hay cuentas, cookies ni publicidad.</dd>
+          </div>
+        </dl>
+      </section>
+    </main>
+    <footer>
+      <p>Attract, por Alberto M.L.</p>
+      <p><a href="https://aml007.github.io/fathom/">Fathom, ocho juegos más</a></p>
+      <p><a href="https://github.com/aml007/attract">Código en GitHub</a></p>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,486 @@
+body {
+  background: var(--wall);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem clamp(1.1rem, 4vw, 4rem);
+}
+
+.brand {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+  font: 400 1.35rem/1 var(--display);
+}
+
+.brand img {
+  width: 34px;
+  height: 34px;
+}
+
+/* The room: a yellow wall, a terrazzo floor and five machines in a row */
+.room {
+  --floor: 118px;
+  position: relative;
+  padding-bottom: 34px;
+  overflow: hidden;
+}
+
+.room::after {
+  position: absolute;
+  z-index: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: var(--floor);
+  border-top: 12px solid var(--ink);
+  background: #fbeef0 url('images/terrazzo.svg') 0 0 / 420px;
+  content: '';
+}
+
+.pitch {
+  display: grid;
+  gap: 0.6rem 3rem;
+  align-items: end;
+  padding: 0.4rem clamp(1.1rem, 4vw, 4rem) 1.6rem;
+}
+
+.pitch h1 {
+  max-width: 13ch;
+  font-size: clamp(2.2rem, 5.2vw, 4.6rem);
+  letter-spacing: -0.02em;
+}
+
+.pitch p {
+  max-width: 36ch;
+  font-size: 1.2rem;
+  font-weight: 500;
+}
+
+.row {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 5vw;
+  padding: 0 14vw 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.row::-webkit-scrollbar {
+  display: none;
+}
+
+.machine {
+  position: relative;
+  display: block;
+  flex: none;
+  width: min(72vw, 300px);
+  scroll-snap-align: center;
+  text-decoration: none;
+  container-type: inline-size;
+}
+
+.machine:focus-visible {
+  border-radius: 10px;
+  outline-offset: 6px;
+}
+
+[data-game='lamplighter'] {
+  --body: #2746d6;
+  --trim: #ffc857;
+  --letters: #17132b;
+}
+
+[data-game='last-tram'] {
+  --body: #0b7a57;
+  --trim: #ffd9e4;
+  --letters: #b4261a;
+}
+
+[data-game='belfry'] {
+  --body: #ee8fb4;
+  --trim: #3a1d49;
+  --letters: #ffd65c;
+}
+
+[data-game='paper-flock'] {
+  --body: #d43a27;
+  --trim: #eef4fb;
+  --letters: #23308f;
+}
+
+[data-game='carry-on'] {
+  --body: #4a2672;
+  --trim: #9fe0d5;
+  --letters: #142f36;
+}
+
+.marquee {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  height: 23cqw;
+  margin: 0 -2cqw;
+  place-items: center;
+  background: var(--trim);
+  color: var(--letters);
+  font: 400 11.4cqw/0.95 var(--display);
+  text-align: center;
+}
+
+[data-game='lamplighter'] .marquee {
+  height: 29cqw;
+  padding-top: 5cqw;
+  clip-path: polygon(
+    0 100%,
+    0 40%,
+    10% 40%,
+    10% 20%,
+    26% 20%,
+    26% 0,
+    74% 0,
+    74% 20%,
+    90% 20%,
+    90% 40%,
+    100% 40%,
+    100% 100%
+  );
+}
+
+[data-game='last-tram'] .marquee {
+  height: 27cqw;
+  border-radius: 14cqw 14cqw 0 0;
+  font-size: 10.6cqw;
+}
+
+[data-game='belfry'] .marquee {
+  height: 31cqw;
+  padding-top: 9cqw;
+  clip-path: polygon(0 100%, 0 45%, 50% 0, 100% 45%, 100% 100%);
+}
+
+[data-game='paper-flock'] .marquee {
+  height: 27cqw;
+  padding-top: 5cqw;
+  clip-path: polygon(0 24%, 12.5% 0, 25% 24%, 37.5% 0, 50% 24%, 62.5% 0, 75% 24%, 87.5% 0, 100% 24%, 100% 100%, 0 100%);
+}
+
+[data-game='carry-on'] .marquee {
+  height: 25cqw;
+  border-radius: 5cqw 5cqw 0 0;
+  font-size: 9.6cqw;
+}
+
+.case {
+  padding: 5cqw 7cqw 6cqw;
+  background: var(--body);
+}
+
+.case canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border: 3cqw solid var(--ink);
+  border-radius: 5cqw;
+  background: var(--ink);
+}
+
+.panel {
+  position: relative;
+  height: 21cqw;
+  margin: 0 -4cqw;
+  border-radius: 2cqw 2cqw 3cqw 3cqw;
+  background: var(--ink);
+}
+
+.stick {
+  position: absolute;
+  bottom: 9cqw;
+  left: 24cqw;
+  width: 3.4cqw;
+  height: 13cqw;
+  border-radius: 2cqw;
+  background: #cfd3e6;
+  transform: rotate(-7deg);
+  transform-origin: bottom;
+}
+
+.stick::before {
+  position: absolute;
+  top: -6cqw;
+  left: 50%;
+  width: 10.5cqw;
+  height: 10.5cqw;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 32%, #fff 0 9%, transparent 10%), var(--trim);
+  content: '';
+  translate: -50% 0;
+}
+
+[data-game='belfry'] .stick::before {
+  background: radial-gradient(circle at 34% 32%, #fff 0 9%, transparent 10%), #ffd65c;
+}
+
+.keys {
+  position: absolute;
+  top: 6cqw;
+  right: 16cqw;
+  display: flex;
+  gap: 4cqw;
+}
+
+.keys i {
+  width: 9cqw;
+  height: 9cqw;
+  border-radius: 50%;
+  background: #e4422e;
+  box-shadow: 0 1.6cqw 0 #8c1f17;
+}
+
+.keys i + i {
+  background: #f9c623;
+  box-shadow: 0 1.6cqw 0 #a87b00;
+}
+
+.door {
+  position: relative;
+  height: 52cqw;
+  background: var(--body);
+}
+
+.door::before,
+.door::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 5cqw;
+  background: var(--ink);
+  content: '';
+}
+
+.door::before {
+  top: 0;
+  height: auto;
+  background: var(--art) center / cover;
+}
+
+.plate {
+  position: absolute;
+  top: 9cqw;
+  left: 50%;
+  display: grid;
+  width: 32cqw;
+  height: 30cqw;
+  place-items: center;
+  border-radius: 2.4cqw;
+  background: var(--ink);
+  translate: -50% 0;
+}
+
+.slot {
+  width: 3.4cqw;
+  height: 15cqw;
+  border: 1cqw solid #cfd3e6;
+  border-radius: 2cqw;
+  background: #000;
+  box-shadow: 0 0 0 3cqw #e4422e;
+}
+
+.paid .slot {
+  box-shadow:
+    0 0 0 3cqw #ffe28c,
+    0 0 9cqw 5cqw rgb(255 226 140 / 70%);
+}
+
+.coin {
+  position: fixed;
+  z-index: 9;
+  top: 0;
+  left: 0;
+  width: 46px;
+  height: 46px;
+  border: 4px solid #8f97ab;
+  border-radius: 50%;
+  background: #dfe3ee;
+  box-shadow: inset 0 0 0 3px #b7bdcc;
+  pointer-events: none;
+}
+
+.coin::after {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #6d7488;
+  font: 400 17px/1 var(--display);
+  content: '25';
+}
+
+/* One stripe per game, in the colours of its machine */
+.game {
+  display: grid;
+  gap: 1.4rem;
+  align-items: center;
+  padding: 3.2rem clamp(1.4rem, 7vw, 8rem);
+  background: var(--body);
+  color: #fff;
+}
+
+.game[data-game='belfry'] {
+  color: #2b1736;
+}
+
+.game h2 {
+  font-size: clamp(2.3rem, 6vw, 5rem);
+  letter-spacing: -0.02em;
+}
+
+.game p {
+  max-width: 46ch;
+  margin-top: 1rem;
+  font-size: 1.2rem;
+}
+
+.game .best {
+  font-weight: 700;
+}
+
+.game .button {
+  margin-top: 1.6rem;
+}
+
+.picture {
+  position: relative;
+  display: grid;
+  width: min(100%, 340px);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--trim);
+}
+
+.game[data-game='belfry'] .picture {
+  border-radius: 50% 50% 0 0;
+}
+
+.game[data-game='paper-flock'] .picture {
+  border-radius: 0;
+}
+
+.game[data-game='carry-on'] .picture {
+  border-radius: 24px;
+}
+
+.game[data-game='lamplighter'] .picture {
+  background: #10143a;
+}
+
+.game[data-game='last-tram'] .picture {
+  border-radius: 50% 50% 24px 24px;
+  background: #c9ead2;
+}
+
+.picture canvas {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+}
+
+.manual {
+  padding: 3.6rem clamp(1.4rem, 7vw, 8rem);
+  background: #fbeef0;
+}
+
+.manual h2 {
+  font-size: clamp(1.9rem, 4vw, 3rem);
+}
+
+.manual dl {
+  display: grid;
+  gap: 1.4rem 3rem;
+  margin-top: 1.6rem;
+}
+
+.manual dt {
+  font-weight: 700;
+}
+
+.manual dd {
+  max-width: 44ch;
+}
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 2rem;
+  justify-content: space-between;
+  padding: 1.6rem clamp(1.4rem, 7vw, 8rem) 2.2rem;
+  background: var(--ink);
+  color: #fff;
+}
+
+footer a {
+  text-underline-offset: 0.2em;
+}
+
+@media (min-width: 860px) {
+  .pitch {
+    grid-template-columns: 1fr auto;
+    padding-bottom: 2.4rem;
+  }
+
+  .pitch h1 {
+    max-width: 16ch;
+  }
+
+  .row {
+    gap: 2.6vw;
+    align-items: end;
+    justify-content: center;
+    padding: 0 4vw 14px;
+    overflow: visible;
+  }
+
+  .machine {
+    width: min(16.2vw, 270px);
+    transition: transform 0.18s ease-out;
+  }
+
+  .machine:hover {
+    transform: translateY(-8px);
+  }
+
+  .game {
+    grid-template-columns: 1.25fr 1fr;
+    padding-block: 4.4rem;
+  }
+
+  .game:nth-of-type(odd) .picture {
+    order: -1;
+  }
+
+  .game:nth-of-type(odd) {
+    grid-template-columns: 1fr 1.25fr;
+  }
+
+  .picture {
+    width: min(100%, 400px);
+  }
+
+  .manual dl {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .machine {
+    transition: none;
+  }
+}

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Último tranvía | Attract</title>
+    <meta name="description" content="Recoge viajeros y devuélvelos a su parada. Juego original de Attract." />
+    <meta name="author" content="Alberto M.L." />
+    <meta property="og:title" content="Último tranvía | Attract" />
+    <meta property="og:description" content="Recoge viajeros y devuélvelos a su parada. Juego original de Attract." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://aml007.github.io/attract/games/last-tram/" />
+    <meta property="og:image" content="https://aml007.github.io/attract/assets/images/social.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#ffd9e4" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" href="../../assets/images/icon.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      href="../../assets/fonts/dela-gothic-one-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="../../assets/base.css" />
+    <link rel="stylesheet" href="../../assets/play.css" />
+    <script type="module" src="../../shared/play.js"></script>
+  </head>
+  <body data-game="last-tram" data-state="demo">
+    <header class="bar">
+      <a class="icon-button" href="../../index.html" aria-label="Volver a las máquinas">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7" /></svg>
+      </a>
+      <span class="spacer"></span>
+      <h1>Último tranvía</h1>
+      <button class="icon-button" id="pause" type="button" aria-pressed="false" aria-label="Pausar" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path class="bars" d="M9 6v12M15 6v12" />
+          <path class="go" d="M8.5 6v12l9-6z" />
+        </svg>
+      </button>
+      <button class="icon-button" id="sound" type="button" aria-pressed="true" aria-label="Quitar el sonido">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+          <path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" />
+          <path class="off" d="m16 9.5 5 5m0-5-5 5" />
+        </svg>
+      </button>
+    </header>
+    <main>
+      <section class="side" aria-label="Cómo se juega">
+        <h2>Cómo se juega</h2>
+        <ul>
+          <li>Lleva a cada viajero a la parada de su color.</li>
+          <li>Entregar varios juntos multiplica los puntos.</li>
+          <li>Si te cortan la cola, pierdes esos vagones.</li>
+          <li><kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd> para girar. La contraria frena.</li>
+          <li><kbd>P</kbd> pausa, <kbd>M</kbd> sonido</li>
+        </ul>
+      </section>
+      <section class="cabinet" id="cabinet" aria-label="Partida">
+        <dl class="hud">
+          <div>
+            <dt>Puntos</dt>
+            <dd id="score">0</dd>
+          </div>
+          <div>
+            <dt>Récord</dt>
+            <dd id="best">0</dd>
+          </div>
+          <div>
+            <dt>Viajeros</dt>
+            <dd id="goal">–</dd>
+          </div>
+          <div>
+            <dt>Nivel</dt>
+            <dd id="level">1</dd>
+          </div>
+          <div>
+            <dt>Vidas</dt>
+            <dd id="lives">3</dd>
+          </div>
+        </dl>
+        <div class="glass">
+          <canvas
+            id="screen"
+            width="360"
+            height="480"
+            tabindex="-1"
+            role="img"
+            aria-label="Pantalla de Último tranvía"
+          ></canvas>
+          <div class="overlay" id="overlay">
+            <h2 id="overlay-title">Último tranvía</h2>
+            <p id="overlay-text">
+              Recoge viajeros y déjalos en la parada de su color.
+              <span class="hint-touch">Desliza el dedo o usa la cruceta. La dirección contraria frena.</span>
+            </p>
+            <button class="button" id="start" type="button">Jugar</button>
+            <button class="button plain" id="restart" type="button" hidden>Empezar de nuevo</button>
+            <a href="../../index.html">Cambiar de máquina</a>
+          </div>
+        </div>
+        <div class="touch">
+          <div class="pad" id="pad" aria-hidden="true">
+            <i class="u"></i><i class="d"></i><i class="l"></i><i class="r"></i>
+          </div>
+        </div>
+      </section>
+      <nav class="side others" aria-label="Otras máquinas">
+        <h2>Otras máquinas</h2>
+        <ul>
+          <li><a href="../lamplighter/index.html">Farolero</a></li>
+          <li><a href="../belfry/index.html">Campanario</a></li>
+          <li><a href="../paper-flock/index.html">Pajaritas</a></li>
+          <li><a href="../carry-on/index.html">Equipaje de mano</a></li>
+        </ul>
+      </nav>
+    </main>
+  </body>
+</html>

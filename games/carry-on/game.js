@@ -1,0 +1,507 @@
+import { Effects, box, clamp, disc, lerp, line, pickFrom, shape, text } from '../../shared/draw.js';
+import { VECTORS } from '../../shared/input.js';
+
+const CELL = 30;
+const TOP_GATE = 1;
+const MEDIAN = 7;
+const BOTTOM_GATE = 14;
+const GATES = [1, 4, 7, 10];
+const FLIGHTS = 5;
+const INK = '#142f36';
+const STICKERS = ['#f6c944', '#2fb3a3', '#ec5f9a'];
+
+const songs = {
+  bpm: 160,
+  lead: [
+    72, 0, 76, 0, 79, 77, 76, 0, 74, 0, 77, 0, 81, 79, 77, 0, 79, 0, 76, 72, 74, 0, 71, 67, 69, 71, 72, 74, 72, 0, 0, 0,
+  ],
+  bass: [
+    48, 52, 55, 52, 48, 52, 55, 52, 50, 53, 57, 53, 50, 53, 57, 53, 52, 55, 60, 55, 43, 47, 50, 47, 45, 48, 43, 47, 48,
+    43, 48, 0,
+  ],
+};
+
+function drawCase(ctx, x, y, { lift = 0, blink = false, squash = 1, look = 0 } = {}) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = 'rgba(10,30,36,.28)';
+  ctx.beginPath();
+  ctx.ellipse(0, 12, 10 - lift * 0.2, 3.4, 0, 0, 7);
+  ctx.fill();
+  ctx.translate(0, -lift);
+  ctx.scale(2 - squash, squash);
+  line(ctx, [-5, 8, -6, 12], INK, 3);
+  line(ctx, [5, 8, 6, 12], INK, 3);
+  line(ctx, [-4, -11, -4, -16, 4, -16, 4, -11], INK, 2.4);
+  box(ctx, -11, -12, 22, 22, 5, '#e4422e');
+  box(ctx, -11, -12, 22, 6, 5, '#ff7a5f');
+  line(ctx, [-6.5, -10, -6.5, 8], '#a92a22', 1.6);
+  line(ctx, [6.5, -10, 6.5, 8], '#a92a22', 1.6);
+  if (blink) {
+    line(ctx, [-5, -3, -2, -3], INK, 1.6);
+    line(ctx, [2, -3, 5, -3], INK, 1.6);
+  } else {
+    disc(ctx, -3.6, -3, 2.8, '#fff');
+    disc(ctx, 3.6, -3, 2.8, '#fff');
+    disc(ctx, -3.6 + look, -2.8, 1.4, INK);
+    disc(ctx, 3.6 + look, -2.8, 1.4, INK);
+  }
+  line(ctx, [-2, 3, 0, 4, 2, 3], INK, 1.5);
+  ctx.restore();
+}
+
+function drawTug(ctx, x, y, w, dir, colour, time) {
+  ctx.save();
+  ctx.translate(x + w / 2, y);
+  ctx.scale(dir, 1);
+  const half = w / 2;
+  box(ctx, -half + 1, -9, w, 22, 5, 'rgba(10,30,36,.2)');
+  for (let car = -half + 2; car < half - 34; car += 30) {
+    line(ctx, [car + 24, 1, car + 32, 1], INK, 2.4);
+    box(ctx, car, -10, 26, 20, 3, INK);
+    box(ctx, car + 2, -8, 11, 9, 2, STICKERS[Math.abs(Math.round(car)) % 3]);
+    box(ctx, car + 14, -7, 10, 14, 2, '#c5d9d6');
+    box(ctx, car + 3, 2, 10, 6, 2, '#ec5f9a');
+  }
+  box(ctx, half - 30, -11, 28, 22, 5, colour);
+  box(ctx, half - 20, -8, 9, 16, 2, '#d9f4f1');
+  disc(ctx, half - 26, 0, 2.6, Math.sin(time * 9) > 0 ? '#fff3a8' : '#e4422e');
+  disc(ctx, half - 3, -6, 2, '#fff3a8');
+  disc(ctx, half - 3, 6, 2, '#fff3a8');
+  ctx.restore();
+}
+
+function drawPolisher(ctx, x, y, w, dir, time) {
+  ctx.save();
+  ctx.translate(x + w / 2, y);
+  ctx.scale(dir, 1);
+  box(ctx, -w / 2 + 2, -11, w - 8, 22, 9, '#ec5f9a');
+  box(ctx, -w / 2 + 6, -7, 14, 14, 4, '#fff');
+  ctx.translate(w / 2 - 12, 0);
+  disc(ctx, 0, 0, 11.5, INK);
+  ctx.rotate(time * 9);
+  for (let i = 0; i < 6; i++) {
+    ctx.rotate(Math.PI / 3);
+    line(ctx, [3, 0, 10, 0], '#c5d9d6', 2.4);
+  }
+  ctx.restore();
+}
+
+function createGame({ sfx }) {
+  const fx = new Effects();
+  const game = { score: 0, lives: 3, level: 1, over: false };
+  let lanes;
+  let traveller;
+  let gate;
+  let flights;
+  let clock;
+  let stamp;
+  let time = 0;
+  let pause = 0;
+  let turnover = 0;
+  let progress;
+
+  const allowance = () => Math.max(17, 27 - game.level);
+  const span = (lane) => lane.count * (lane.length + lane.gap);
+
+  function load() {
+    const quick = 1 + Math.min(0.9, (game.level - 1) * 0.12);
+    const make = (row, kind, dir, speed, length, gap) => {
+      const count = Math.ceil((360 + length + 20) / (length + gap));
+      return { row, kind, dir, speed: speed * quick, length, gap, count, offset: Math.random() * 300, flip: 0 };
+    };
+    const squeeze = Math.min(18, game.level * 3);
+    lanes = new Map(
+      [
+        make(2, 'tray', 1, 42, 92, 62 + squeeze),
+        make(3, 'tray', -1, 54, 84, 60 + squeeze),
+        make(4, 'tray', 1, 36, 116, 72 + squeeze),
+        make(5, 'tray', -1, 62, 86, 58 + squeeze),
+        make(6, 'tray', 1, 48, 98, 66 + squeeze),
+        make(8, 'tug', -1, 58, 88, 122 - squeeze),
+        make(9, 'polisher', 1, 44, 44, 112 - squeeze),
+        make(10, 'tug', 1, 78, 58, 140 - squeeze),
+        make(11, 'polisher', -1, 66, 44, 104 - squeeze),
+        make(12, 'tug', 1, 50, 118, 128 - squeeze),
+      ].map((lane) => [lane.row, lane]),
+    );
+    flights = 0;
+    turnover = 8;
+    stamp = null;
+    place(BOTTOM_GATE - 1);
+    call(TOP_GATE);
+    pause = 1.1;
+  }
+
+  function place(row) {
+    traveller = { x: 165, row, from: null, t: 1, look: 0, squash: 1 };
+    progress = row;
+  }
+
+  function call(row) {
+    gate = { row, column: pickFrom(GATES.filter((g) => g !== gate?.column)) };
+    clock = allowance();
+    if (Math.random() < 0.6) {
+      stamp = { x: 15 + CELL * Math.floor(Math.random() * 12), row: pickFrom([MEDIAN, 8, 10, 12]) };
+    }
+  }
+
+  function* pieces(lane) {
+    const total = span(lane);
+    for (let i = 0; i < lane.count; i++) {
+      const at = i * (lane.length + lane.gap) + lane.offset;
+      yield (((at % total) + total) % total) - lane.length;
+    }
+  }
+
+  const under = (lane, x, slack) => {
+    for (const left of pieces(lane)) {
+      if (x > left - slack && x < left + lane.length + slack) {
+        return true;
+      }
+    }
+    return false;
+  };
+
+  function hop(name) {
+    const [dx, dy] = VECTORS[name];
+    const row = traveller.row + dy;
+    let x = traveller.x + dx * CELL;
+    if (row < TOP_GATE || row > BOTTOM_GATE) {
+      return;
+    }
+    if (row === TOP_GATE || row === BOTTOM_GATE) {
+      const door = gate.column * CELL + CELL / 2;
+      if (row !== gate.row || Math.abs(x - door) > 17) {
+        traveller.squash = 0.8;
+        sfx('step');
+        return;
+      }
+      x = door;
+    }
+    if (lanes.get(row)?.kind !== 'tray') {
+      x = Math.round((x - 15) / CELL) * CELL + 15;
+      if (x < 0 || x > 360) {
+        return;
+      }
+    }
+    Object.assign(traveller, { from: { x: traveller.x, row: traveller.row }, x, row, t: 0, look: dx * 1.2 });
+    sfx('hop');
+    const towards = gate.row === TOP_GATE ? row < progress : row > progress;
+    if (towards) {
+      progress = row;
+      game.score += 10;
+    }
+  }
+
+  function board() {
+    const bonus = Math.ceil(clock) * 10;
+    game.score += 200 + bonus;
+    flights++;
+    const x = gate.column * CELL + 15;
+    fx.label(`${200 + bonus}`, x, gate.row * CELL + (gate.row === TOP_GATE ? 34 : -6), '#f6c944', INK);
+    fx.burst(x, gate.row * CELL + 15, '#f6c944', 20, 130);
+    if (flights >= FLIGHTS) {
+      game.score += 500 * game.level;
+      sfx('level');
+      fx.label('¡Embarque completo!', 180, 235, '#fff', INK);
+      pause = 1.9;
+      return;
+    }
+    sfx('chime', flights);
+    progress = gate.row;
+    call(gate.row === TOP_GATE ? BOTTOM_GATE : TOP_GATE);
+  }
+
+  function lose(reason) {
+    game.lives--;
+    sfx('hurt');
+    fx.shake = 9;
+    fx.label(reason, traveller.x, traveller.row * CELL, '#fff', '#e4422e');
+    const y = traveller.row * CELL + 15;
+    ['#e4422e', ...STICKERS].forEach((colour) => fx.burst(traveller.x, y, colour, 8, 150));
+    if (game.lives <= 0) {
+      game.over = true;
+      return;
+    }
+    place(gate.row === TOP_GATE ? BOTTOM_GATE - 1 : TOP_GATE + 1);
+    if (gate.row === BOTTOM_GATE) {
+      // Coming back from upstairs restarts at the median, on firm ground.
+      place(MEDIAN);
+    }
+    clock = allowance();
+    pause = 0.7;
+  }
+
+  game.update = (dt, input) => {
+    time += dt;
+    fx.update(dt);
+    for (const lane of lanes.values()) {
+      lane.offset += lane.dir * lane.speed * dt;
+      if (lane.flip > 0) {
+        lane.flip -= dt;
+        if (lane.flip <= 0) {
+          lane.dir *= -1;
+          lane.flip = 0;
+        }
+      }
+    }
+    if (game.over) {
+      return;
+    }
+    if (pause > 0) {
+      pause -= dt;
+      if (pause <= 0 && flights >= FLIGHTS) {
+        game.level++;
+        load();
+      }
+      return;
+    }
+    traveller.squash = lerp(traveller.squash, 1, Math.min(1, dt * 12));
+    if (traveller.t < 1) {
+      traveller.t = Math.min(1, traveller.t + dt / 0.11);
+      if (traveller.t === 1) {
+        traveller.squash = 0.82;
+      }
+    }
+    const wanted = input.taps.findLast((name) => name in VECTORS) ?? traveller.queued;
+    if (wanted && traveller.t > 0.7) {
+      traveller.queued = null;
+      hop(wanted);
+    } else if (wanted) {
+      traveller.queued = wanted;
+    }
+    clock -= dt;
+    if (clock <= 0) {
+      lose('¡Vuelo cerrado!');
+      return;
+    }
+    if (game.level > 1) {
+      turnover -= dt;
+      if (turnover <= 0) {
+        turnover = Math.max(4, 9 - game.level * 0.6);
+        pickFrom([...lanes.values()].filter((lane) => lane.kind === 'tray' && !lane.flip)).flip = 1.6;
+        sfx('warn');
+      }
+    }
+    const lane = lanes.get(traveller.row);
+    if (lane?.kind === 'tray') {
+      traveller.x += lane.dir * lane.speed * dt;
+      if (traveller.from) {
+        traveller.from.x += lane.dir * lane.speed * dt;
+      }
+      if (traveller.x < 4 || traveller.x > 356) {
+        lose('¡Extraviada!');
+        return;
+      }
+      if (traveller.t === 1 && !under(lane, traveller.x, 3)) {
+        lose('¡Al foso!');
+        return;
+      }
+    } else if (lane && traveller.t > 0.45 && under(lane, traveller.x, 6)) {
+      lose('¡Atropello!');
+      return;
+    }
+    if (stamp && stamp.row === traveller.row && Math.abs(stamp.x - traveller.x) < 18) {
+      game.score += 250;
+      fx.label('250', stamp.x, stamp.row * CELL, '#f6c944', INK);
+      sfx('pick');
+      stamp = null;
+    }
+    if (traveller.t === 1 && traveller.row === gate.row) {
+      board();
+    }
+  };
+
+  function drawGates(ctx, row) {
+    const top = row === TOP_GATE;
+    ctx.fillStyle = INK;
+    ctx.fillRect(0, top ? 0 : 420, 360, 60);
+    GATES.forEach((column, i) => {
+      const x = column * CELL;
+      const open = gate.row === row && gate.column === column;
+      const glow = open && Math.sin(time * 9) > -0.3;
+      box(ctx, x - 5, top ? 27 : 419, 40, 34, 4, open ? '#f6c944' : '#27505a');
+      box(ctx, x, top ? 30 : 420, 30, 30, 2, open ? '#fff6d6' : '#1b3d46');
+      if (open) {
+        const y = top ? 45 : 435;
+        const tip = top ? -8 : 8;
+        const slide = Math.sin(time * 7) * 2;
+        shape(ctx, [x + 15, y + tip + slide, x + 23, y + slide, x + 7, y + slide], '#e4422e');
+      } else {
+        line(ctx, [x + 15, top ? 31 : 421, x + 15, top ? 59 : 449], '#27505a', 2);
+      }
+      text(ctx, `${top ? 'A' : 'B'}${i + 1}`, x + 15, top ? 14 : 465, 13, glow ? '#f6c944' : '#6f9aa2');
+    });
+  }
+
+  game.draw = (ctx) => {
+    ctx.save();
+    ctx.fillStyle = '#bfe0dc';
+    ctx.fillRect(0, 0, 360, 480);
+    fx.applyShake(ctx);
+    // Sorting pit
+    ctx.fillStyle = '#17434c';
+    ctx.fillRect(0, 60, 360, 150);
+    // Hall floor
+    for (let row = MEDIAN; row <= 13; row++) {
+      for (let column = 0; column < 12; column++) {
+        ctx.fillStyle = (row + column) % 2 ? '#bfe0dc' : '#b1d6d1';
+        ctx.fillRect(column * CELL, row * CELL, CELL, CELL);
+      }
+    }
+    ctx.fillStyle = '#f6c944';
+    ctx.fillRect(0, 210, 360, 4);
+    for (const row of [8, 9, 10, 11, 12, 13]) {
+      ctx.setLineDash([10, 12]);
+      line(ctx, [0, row * CELL, 360, row * CELL], '#8fbdb8', 1.6);
+      ctx.setLineDash([]);
+    }
+    for (const lane of lanes.values()) {
+      const y = lane.row * CELL + 15;
+      if (lane.kind === 'tray') {
+        const warn = lane.flip > 0 && Math.sin(time * 24) > 0;
+        line(ctx, [0, y - 9, 360, y - 9], warn ? '#f6c944' : '#2a606b', 2);
+        line(ctx, [0, y + 9, 360, y + 9], warn ? '#f6c944' : '#2a606b', 2);
+      }
+      for (const left of pieces(lane)) {
+        if (left > 360) {
+          continue;
+        }
+        if (lane.kind === 'tray') {
+          box(ctx, left, y - 11, lane.length, 25, 6, '#0f343c');
+          box(ctx, left, y - 13, lane.length, 25, 6, '#eef6f3');
+          box(ctx, left + 4, y - 9, lane.length - 8, 17, 4, '#a9cfca');
+          for (let i = 0; i < 3; i++) {
+            const cx = left + lane.length / 2 + (i - 1) * 14;
+            line(ctx, [cx - 3 * lane.dir, y - 5, cx + 2 * lane.dir, y - 0.5, cx - 3 * lane.dir, y + 4], '#eef6f3', 2.4);
+          }
+        } else if (lane.kind === 'tug') {
+          drawTug(ctx, left, y, lane.length, lane.dir, lane.row === 10 ? '#8d6be8' : '#f08a1d', time);
+        } else {
+          drawPolisher(ctx, left, y, lane.length, lane.dir, time);
+        }
+      }
+    }
+    if (stamp) {
+      const y = stamp.row * CELL + 15 + Math.sin(time * 5) * 2;
+      box(ctx, stamp.x - 8, y - 9, 16, 18, 2, '#fff');
+      box(ctx, stamp.x - 6, y - 7, 12, 14, 1, '#8d6be8');
+      text(ctx, '★', stamp.x, y, 9, '#f6c944');
+    }
+    drawGates(ctx, TOP_GATE);
+    drawGates(ctx, BOTTOM_GATE);
+    if (!game.over) {
+      const { t, from } = traveller;
+      const x = from ? lerp(from.x, traveller.x, t) : traveller.x;
+      const y = (from ? lerp(from.row, traveller.row, t) : traveller.row) * CELL + 15;
+      drawCase(ctx, x, y, {
+        lift: Math.sin(t * Math.PI) * 9,
+        squash: traveller.squash,
+        look: traveller.look,
+        blink: time % 3.2 < 0.12,
+      });
+    }
+    // Time to departure
+    const share = clamp(clock / allowance(), 0, 1);
+    const bar = gate.row === TOP_GATE ? 61 : 415;
+    box(ctx, 0, bar, 360 * share, 5, 0, share < 0.3 ? '#e4422e' : '#f6c944');
+    fx.draw(ctx);
+    if (pause > 0 && flights === 0 && game.lives > 0) {
+      text(ctx, `Terminal ${game.level}`, 180, 226, 30, '#fff', INK);
+      text(ctx, 'Ve a la puerta iluminada', 180, 256, 15, '#f6c944', INK);
+    }
+    ctx.restore();
+  };
+
+  Object.defineProperty(game, 'goalText', { get: () => `${Math.min(flights, FLIGHTS)}/${FLIGHTS}` });
+
+  let wait = 0;
+  game.think = (input) => {
+    wait -= 1 / 60;
+    if (wait > 0 || traveller.t < 1 || pause > 0) {
+      return;
+    }
+    const door = gate.column * CELL + 15;
+    const way = gate.row === TOP_GATE ? -1 : 1;
+    /** Is this spot safe for the next moment? */
+    const fine = (row, x, span = 0.4) => {
+      const lane = lanes.get(row);
+      if (!lane) {
+        return true;
+      }
+      if (lane.kind === 'tray') {
+        return x > 24 && x < 336 && under(lane, x, -9);
+      }
+      for (let t = 0; t <= span; t += 0.05) {
+        if (under(lane, x - lane.dir * lane.speed * t, 12)) {
+          return false;
+        }
+      }
+      return true;
+    };
+    const { x, row } = traveller;
+    const here = lanes.get(row);
+    const next = row + way;
+    const go = (name) => {
+      input.taps.push(name);
+      wait = 0.14;
+    };
+    const sideways = door < x ? 'left' : 'right';
+    const ahead = way < 0 ? 'up' : 'down';
+    if (next === gate.row) {
+      if (Math.abs(x - door) < 15) {
+        go(ahead);
+        return;
+      }
+      const sx = x + (door < x ? -CELL : CELL);
+      const drifting = here?.kind === 'tray' && Math.sign(door - x) === here.dir;
+      if (!drifting && fine(row, sx)) {
+        go(sideways);
+        return;
+      }
+      if (here?.kind === 'tray' && !drifting && fine(row - way, x)) {
+        go(way < 0 ? 'down' : 'up');
+        wait = 0.5;
+        return;
+      }
+    } else if (fine(next, x, 0.55)) {
+      go(ahead);
+      return;
+    }
+    const drift = here?.kind === 'tray' ? here.dir * here.speed * 0.3 : 0;
+    if (!fine(row, x, 0.3) || x + drift < 24 || x + drift > 336) {
+      const escape = [
+        ['left', x - CELL, row],
+        ['right', x + CELL, row],
+        [ahead, x, next],
+        [way < 0 ? 'down' : 'up', x, row - way],
+      ].find(([, ex, er]) => er > TOP_GATE && er < BOTTOM_GATE && ex > 10 && ex < 350 && fine(er, ex));
+      if (escape) {
+        go(escape[0]);
+      }
+    } else if (!here && Math.abs(door - x) > 40 && row === MEDIAN) {
+      go(sideways);
+      wait = 0.3;
+    }
+  };
+
+  load();
+  return game;
+}
+
+export default {
+  slug: 'carry-on',
+  title: 'Equipaje de mano',
+  controls: 'dpad',
+  swipe: true,
+  song: songs,
+  createGame,
+  portrait(ctx, time) {
+    const beat = (time * 0.7) % 1;
+    ctx.save();
+    ctx.scale(1.5, 1.5);
+    drawCase(ctx, 0, 0, { lift: Math.sin(Math.min(1, beat * 2) * Math.PI) * 5, blink: beat > 0.94 });
+    ctx.restore();
+  },
+};
