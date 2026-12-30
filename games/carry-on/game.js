@@ -8,8 +8,8 @@ const MEDIAN = 7;
 const BOTTOM_GATE = 14;
 const GATES = [1, 4, 7, 10];
 const FLIGHTS = 5;
-const INK = '#142f36';
-const STICKERS = ['#f6c944', '#2fb3a3', '#ec5f9a'];
+const INK = '#10242a';
+const STICKERS = ['#c9a24a', '#54807f', '#8a5a4a'];
 
 const songs = {
   bpm: 160,
@@ -22,32 +22,35 @@ const songs = {
   ],
 };
 
-function drawCase(ctx, x, y, { lift = 0, blink = false, squash = 1, look = 0 } = {}) {
+/** A hard-shell cabin case on wheels. It leans into every move. */
+function drawCase(ctx, x, y, { lift = 0, squash = 1, look = 0 } = {}) {
   ctx.save();
   ctx.translate(x, y);
-  ctx.fillStyle = 'rgba(10,30,36,.28)';
+  ctx.fillStyle = 'rgba(8,20,24,.35)';
   ctx.beginPath();
-  ctx.ellipse(0, 12, 10 - lift * 0.2, 3.4, 0, 0, 7);
+  ctx.ellipse(0, 13, 10 - lift * 0.2, 3, 0, 0, 7);
   ctx.fill();
   ctx.translate(0, -lift);
+  ctx.rotate(look * 0.12);
   ctx.scale(2 - squash, squash);
-  line(ctx, [-5, 8, -6, 12], INK, 3);
-  line(ctx, [5, 8, 6, 12], INK, 3);
-  line(ctx, [-4, -11, -4, -16, 4, -16, 4, -11], INK, 2.4);
-  box(ctx, -11, -12, 22, 22, 5, '#e4422e');
-  box(ctx, -11, -12, 22, 6, 5, '#ff7a5f');
-  line(ctx, [-6.5, -10, -6.5, 8], '#a92a22', 1.6);
-  line(ctx, [6.5, -10, 6.5, 8], '#a92a22', 1.6);
-  if (blink) {
-    line(ctx, [-5, -3, -2, -3], INK, 1.6);
-    line(ctx, [2, -3, 5, -3], INK, 1.6);
-  } else {
-    disc(ctx, -3.6, -3, 2.8, '#fff');
-    disc(ctx, 3.6, -3, 2.8, '#fff');
-    disc(ctx, -3.6 + look, -2.8, 1.4, INK);
-    disc(ctx, 3.6 + look, -2.8, 1.4, INK);
+  // Telescopic handle
+  line(ctx, [-4, -11, -4, -18, 4, -18, 4, -11], '#c4ccce', 1.8);
+  line(ctx, [-3, -18, 3, -18], INK, 2.8);
+  for (const wheel of [-6.5, 6.5]) {
+    disc(ctx, wheel, 12, 2.2, INK);
   }
-  line(ctx, [-2, 3, 0, 4, 2, 3], INK, 1.5);
+  box(ctx, -10, -12, 20, 23, 3, '#b8322a');
+  box(ctx, 5.5, -12, 4.5, 23, 2.5, '#8c231e');
+  for (const rib of [-6, -2, 2]) {
+    line(ctx, [rib, -9, rib, 8], '#d65a4c', 1.1);
+  }
+  box(ctx, -10, -1.4, 20, 1.6, 0, '#6f1a16');
+  box(ctx, -2.2, -3, 4.4, 4.6, 0.8, '#d9c38a');
+  // Airline tag
+  line(ctx, [3.4, -13, 8, -10], '#ece6d6', 1.2);
+  box(ctx, 6.4, -10, 4, 6.4, 0.6, '#ece6d6');
+  line(ctx, [7.4, -8, 9.4, -8], INK, 0.8);
+  line(ctx, [7.4, -6.2, 9.4, -6.2], INK, 0.8);
   ctx.restore();
 }
 
@@ -62,7 +65,7 @@ function drawTug(ctx, x, y, w, dir, colour, time) {
     box(ctx, car, -10, 26, 20, 3, INK);
     box(ctx, car + 2, -8, 11, 9, 2, STICKERS[Math.abs(Math.round(car)) % 3]);
     box(ctx, car + 14, -7, 10, 14, 2, '#c5d9d6');
-    box(ctx, car + 3, 2, 10, 6, 2, '#ec5f9a');
+    box(ctx, car + 3, 2, 10, 6, 1, '#6a6f73');
   }
   box(ctx, half - 30, -11, 28, 22, 5, colour);
   box(ctx, half - 20, -8, 9, 16, 2, '#d9f4f1');
@@ -76,8 +79,8 @@ function drawPolisher(ctx, x, y, w, dir, time) {
   ctx.save();
   ctx.translate(x + w / 2, y);
   ctx.scale(dir, 1);
-  box(ctx, -w / 2 + 2, -11, w - 8, 22, 9, '#ec5f9a');
-  box(ctx, -w / 2 + 6, -7, 14, 14, 4, '#fff');
+  box(ctx, -w / 2 + 2, -11, w - 8, 22, 4, '#8b9697');
+  box(ctx, -w / 2 + 6, -7, 14, 14, 2, '#dfe4e2');
   ctx.translate(w / 2 - 12, 0);
   disc(ctx, 0, 0, 11.5, INK);
   ctx.rotate(time * 9);
@@ -202,12 +205,12 @@ function createGame({ sfx, view = TALL, level = 1 }) {
     game.score += 200 + bonus;
     flights++;
     const x = gate.column * CELL + 15;
-    fx.label(`${200 + bonus}`, x, gate.row * CELL + (gate.row === TOP_GATE ? 34 : -6), '#f6c944', INK);
-    fx.burst(x, gate.row * CELL + 15, '#f6c944', 20, 130);
+    fx.label(`${200 + bonus}`, x, gate.row * CELL + (gate.row === TOP_GATE ? 34 : -6), '#e8b83c', INK);
+    fx.burst(x, gate.row * CELL + 15, '#e8b83c', 20, 130);
     if (flights >= FLIGHTS) {
       game.score += 500 * game.level;
       sfx('level');
-      fx.label('¡Embarque completo!', 180, 235, '#fff', INK);
+      fx.label('Embarque completo', 180, 235, '#fff', INK);
       pause = 1.9;
       return;
     }
@@ -278,7 +281,7 @@ function createGame({ sfx, view = TALL, level = 1 }) {
     }
     clock -= dt;
     if (clock <= 0) {
-      lose('¡Vuelo cerrado!');
+      lose('Vuelo cerrado');
       return;
     }
     if (game.level > 1) {
@@ -296,15 +299,15 @@ function createGame({ sfx, view = TALL, level = 1 }) {
         traveller.from.x += lane.dir * lane.speed * dt;
       }
       if (traveller.x < 4 || traveller.x > 356) {
-        lose('¡Extraviada!');
+        lose('Extraviada');
         return;
       }
       if (traveller.t === 1 && !under(lane, traveller.x, 6)) {
-        lose('¡Al foso!');
+        lose('Al foso');
         return;
       }
     } else if (lane && traveller.t > 0.45 && under(lane, traveller.x, 6)) {
-      lose('¡Choque!');
+      lose('Choque');
       return;
     }
     if (stamp && stamp.row === traveller.row && Math.abs(stamp.x - traveller.x) < 18) {
@@ -312,10 +315,10 @@ function createGame({ sfx, view = TALL, level = 1 }) {
       stamps++;
       if (stamps % 4 === 0) {
         game.lives++;
-        fx.label('¡Vida extra!', stamp.x, stamp.row * CELL, '#fff', '#e4422e');
+        fx.label('Vida extra', stamp.x, stamp.row * CELL, '#fff', '#e4422e');
         sfx('chime', 6);
       } else {
-        fx.label(`Sello ${stamps % 4}/4`, stamp.x, stamp.row * CELL, '#f6c944', INK);
+        fx.label(`Sello ${stamps % 4}/4`, stamp.x, stamp.row * CELL, '#e8b83c', INK);
         sfx('pick');
       }
       stamp = null;
@@ -333,17 +336,17 @@ function createGame({ sfx, view = TALL, level = 1 }) {
       const x = column * CELL;
       const open = gate.row === row && gate.column === column;
       const glow = open && Math.sin(time * 9) > -0.3;
-      box(ctx, x - 5, top ? 27 : 419, 40, 34, 4, open ? '#f6c944' : '#27505a');
-      box(ctx, x, top ? 30 : 420, 30, 30, 2, open ? '#fff6d6' : '#1b3d46');
+      box(ctx, x - 5, top ? 27 : 419, 40, 34, 4, open ? '#e8b83c' : '#2d4a52');
+      box(ctx, x, top ? 30 : 420, 30, 30, 2, open ? '#fff6d6' : '#1b333a');
       if (open) {
         const y = top ? 45 : 435;
         const tip = top ? -8 : 8;
         const slide = Math.sin(time * 7) * 2;
         shape(ctx, [x + 15, y + tip + slide, x + 23, y + slide, x + 7, y + slide], '#e4422e');
       } else {
-        line(ctx, [x + 15, top ? 31 : 421, x + 15, top ? 59 : 449], '#27505a', 2);
+        line(ctx, [x + 15, top ? 31 : 421, x + 15, top ? 59 : 449], '#2d4a52', 2);
       }
-      text(ctx, `${top ? 'A' : 'B'}${i + 1}`, x + 15, top ? 14 : 465, 13, glow ? '#f6c944' : '#6f9aa2');
+      text(ctx, `${top ? 'A' : 'B'}${i + 1}`, x + 15, top ? 14 : 465, 13, glow ? '#e8b83c' : '#77919a');
     });
   }
 
@@ -351,47 +354,47 @@ function createGame({ sfx, view = TALL, level = 1 }) {
     ctx.save();
     ctx.save();
     ctx.translate(0, -camera.y);
-    ctx.fillStyle = '#bfe0dc';
+    ctx.fillStyle = '#b9c4c2';
     ctx.fillRect(0, 0, 360, 480);
     fx.applyShake(ctx);
     // Sorting pit
-    ctx.fillStyle = '#17434c';
+    ctx.fillStyle = '#16292f';
     ctx.fillRect(0, 60, 360, 150);
     // Hall floor
     for (let row = MEDIAN; row <= 13; row++) {
       for (let column = 0; column < 12; column++) {
-        ctx.fillStyle = (row + column) % 2 ? '#bfe0dc' : '#b1d6d1';
+        ctx.fillStyle = (row + column) % 2 ? '#b9c4c2' : '#aeb9b7';
         ctx.fillRect(column * CELL, row * CELL, CELL, CELL);
       }
     }
-    ctx.fillStyle = '#f6c944';
+    ctx.fillStyle = '#e8b83c';
     ctx.fillRect(0, 210, 360, 4);
     for (const row of [8, 9, 10, 11, 12, 13]) {
       ctx.setLineDash([10, 12]);
-      line(ctx, [0, row * CELL, 360, row * CELL], '#8fbdb8', 1.6);
+      line(ctx, [0, row * CELL, 360, row * CELL], '#929e9c', 1.6);
       ctx.setLineDash([]);
     }
     for (const lane of lanes.values()) {
       const y = lane.row * CELL + 15;
       if (lane.kind === 'tray') {
         const warn = lane.flip > 0 && Math.sin(time * 24) > 0;
-        line(ctx, [0, y - 9, 360, y - 9], warn ? '#f6c944' : '#2a606b', 2);
-        line(ctx, [0, y + 9, 360, y + 9], warn ? '#f6c944' : '#2a606b', 2);
+        line(ctx, [0, y - 9, 360, y - 9], warn ? '#e8b83c' : '#33525b', 2);
+        line(ctx, [0, y + 9, 360, y + 9], warn ? '#e8b83c' : '#33525b', 2);
       }
       for (const left of pieces(lane)) {
         if (left > 360) {
           continue;
         }
         if (lane.kind === 'tray') {
-          box(ctx, left, y - 11, lane.length, 25, 6, '#0f343c');
-          box(ctx, left, y - 13, lane.length, 25, 6, '#eef6f3');
-          box(ctx, left + 4, y - 9, lane.length - 8, 17, 4, '#a9cfca');
+          box(ctx, left, y - 11, lane.length, 25, 6, '#0b1a1e');
+          box(ctx, left, y - 13, lane.length, 25, 6, '#e6e9e6');
+          box(ctx, left + 4, y - 9, lane.length - 8, 17, 4, '#aebbba');
           for (let i = 0; i < 3; i++) {
             const cx = left + lane.length / 2 + (i - 1) * 14;
-            line(ctx, [cx - 3 * lane.dir, y - 5, cx + 2 * lane.dir, y - 0.5, cx - 3 * lane.dir, y + 4], '#eef6f3', 2.4);
+            line(ctx, [cx - 3 * lane.dir, y - 5, cx + 2 * lane.dir, y - 0.5, cx - 3 * lane.dir, y + 4], '#e6e9e6', 2.4);
           }
         } else if (lane.kind === 'tug') {
-          drawTug(ctx, left, y, lane.length, lane.dir, lane.row === 10 ? '#8d6be8' : '#f08a1d', time);
+          drawTug(ctx, left, y, lane.length, lane.dir, lane.row === 10 ? '#4d6a8a' : '#c98a35', time);
         } else {
           drawPolisher(ctx, left, y, lane.length, lane.dir, time);
         }
@@ -400,8 +403,8 @@ function createGame({ sfx, view = TALL, level = 1 }) {
     if (stamp) {
       const y = stamp.row * CELL + 15 + Math.sin(time * 5) * 2;
       box(ctx, stamp.x - 8, y - 9, 16, 18, 2, '#fff');
-      box(ctx, stamp.x - 6, y - 7, 12, 14, 1, '#8d6be8');
-      text(ctx, '★', stamp.x, y, 9, '#f6c944');
+      box(ctx, stamp.x - 6, y - 7, 12, 14, 1, '#4d6a8a');
+      text(ctx, '★', stamp.x, y, 9, '#e8b83c');
     }
     drawGates(ctx, TOP_GATE);
     drawGates(ctx, BOTTOM_GATE);
@@ -412,8 +415,7 @@ function createGame({ sfx, view = TALL, level = 1 }) {
       drawCase(ctx, x, y, {
         lift: Math.sin(t * Math.PI) * 9,
         squash: traveller.squash,
-        look: traveller.look,
-        blink: time % 3.2 < 0.12,
+        look: traveller.look * (1 - t),
       });
     }
     fx.draw(ctx);
@@ -421,11 +423,11 @@ function createGame({ sfx, view = TALL, level = 1 }) {
     // Time to departure
     const share = clamp(clock / allowance(), 0, 1);
     const bar = clamp((gate.row === TOP_GATE ? 61 : 415) - camera.y, 0, view.h - 5);
-    box(ctx, 0, bar, 360 * share, 5, 0, share < 0.3 ? '#e4422e' : '#f6c944');
-    camera.point(ctx, gate.column * CELL + 15, gate.row * CELL + 15, '#f6c944', INK);
+    box(ctx, 0, bar, 360 * share, 5, 0, share < 0.3 ? '#e4422e' : '#e8b83c');
+    camera.point(ctx, gate.column * CELL + 15, gate.row * CELL + 15, '#e8b83c', INK);
     if (pause > 0 && flights === 0 && game.lives > 0) {
       text(ctx, `Terminal ${game.level}`, 180, view.h / 2 - 14, 30, '#fff', INK);
-      text(ctx, 'Ve a la puerta iluminada', 180, view.h / 2 + 16, 15, '#f6c944', INK);
+      text(ctx, 'Ve a la puerta iluminada', 180, view.h / 2 + 16, 15, '#e8b83c', INK);
     }
     ctx.restore();
   };
@@ -517,7 +519,7 @@ export default {
     const beat = (time * 0.7) % 1;
     ctx.save();
     ctx.scale(1.5, 1.5);
-    drawCase(ctx, 0, 0, { lift: Math.sin(Math.min(1, beat * 2) * Math.PI) * 5, blink: beat > 0.94 });
+    drawCase(ctx, 0, 0, { lift: Math.sin(Math.min(1, beat * 2) * Math.PI) * 5 });
     ctx.restore();
   },
 };

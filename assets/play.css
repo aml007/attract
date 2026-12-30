@@ -15,21 +15,21 @@ body {
 }
 
 body[data-game='lamplighter'] {
-  --body: #2746d6;
-  --trim: #ffc857;
+  --body: #24407f;
+  --trim: #e6a544;
   --on: #fff;
 }
 
 body[data-game='last-tram'] {
-  --body: #0b7a57;
-  --trim: #ffd9e4;
+  --body: #1f5148;
+  --trim: #ece4d0;
   --on: #fff;
 }
 
 body[data-game='belfry'] {
-  --body: #ee8fb4;
-  --trim: #ffd65c;
-  --on: #2b1736;
+  --body: #b5ab98;
+  --trim: #e9bd5b;
+  --on: #11141c;
 }
 
 body[data-game='counterform'] {
@@ -39,8 +39,8 @@ body[data-game='counterform'] {
 }
 
 body[data-game='carry-on'] {
-  --body: #4a2672;
-  --trim: #9fe0d5;
+  --body: #38415c;
+  --trim: #b9c9c6;
   --on: #fff;
 }
 

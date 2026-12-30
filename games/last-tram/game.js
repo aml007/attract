@@ -29,11 +29,11 @@ const MAPS = [
   ],
 ];
 const LINES = [
-  { name: 'circle', colour: '#2746d6' },
-  { name: 'triangle', colour: '#ec5f9a' },
-  { name: 'square', colour: '#f08a1d' },
+  { name: 'circle', colour: '#4f86c6' },
+  { name: 'triangle', colour: '#c9607a' },
+  { name: 'square', colour: '#d99a3a' },
 ];
-const INK = '#1f2a2c';
+const INK = '#0f1b1d';
 
 const songs = {
   bpm: 152,
@@ -66,12 +66,12 @@ function drawCar(ctx, x, y, angle, body, { cab = false, symbol = null, light = f
     beam.addColorStop(1, 'rgba(255,240,170,0)');
     shape(ctx, [8, -5, 52, -15, 52, 15, 8, 5], beam);
   }
-  box(ctx, -9.5, -7, 21, 16, 4, 'rgba(20,50,45,.25)');
+  box(ctx, -9.5, -7, 21, 16, 4, 'rgba(5,12,12,.35)');
   box(ctx, -10, -8, 20, 16, 4, INK);
   box(ctx, -8.8, -6.8, 17.6, 13.6, 3, body);
-  box(ctx, -6.5, -4, 12, 8, 2, 'rgba(255,255,255,.88)');
+  box(ctx, -6.5, -4, 12, 8, 2, '#ece4d0');
   if (cab) {
-    box(ctx, 4.6, -5.6, 3.4, 11.2, 1.4, '#bfe9f2');
+    box(ctx, 4.6, -5.6, 3.4, 11.2, 1.4, '#a9c2c4');
     disc(ctx, 9.4, -4.5, 1.5, '#fff3a8');
     disc(ctx, 9.4, 4.5, 1.5, '#fff3a8');
     line(ctx, [-3, -7, -3, 7], INK, 1.4);
@@ -83,19 +83,14 @@ function drawCar(ctx, x, y, angle, body, { cab = false, symbol = null, light = f
   ctx.restore();
 }
 
+/** Someone waiting: a plain sign-like figure with the mark of the line. */
 function drawPassenger(ctx, x, y, kind, time, phase = 0) {
-  const hop = Math.abs(Math.sin(time * 5 + phase)) * 3;
   const { colour } = LINES[kind];
-  ctx.fillStyle = 'rgba(20,50,45,.22)';
-  ctx.beginPath();
-  ctx.ellipse(x, y + 9, 6, 2.2, 0, 0, 7);
-  ctx.fill();
-  line(ctx, [x - 2, y + 4 - hop, x - 2, y + 8 - hop * 0.6], INK, 2);
-  line(ctx, [x + 2, y + 4 - hop, x + 2, y + 8 - hop * 0.6], INK, 2);
-  shape(ctx, [x - 4, y - 4 - hop, x + 4, y - 4 - hop, x + 5.5, y + 5 - hop, x - 5.5, y + 5 - hop], colour);
-  line(ctx, [x + 4, y - 2 - hop, x + 8, y - 8 - hop], colour, 2.2);
-  disc(ctx, x, y - 7 - hop, 3.8, '#a8663f');
-  box(ctx, x - 4, y - 11.5 - hop, 8, 3, 1.4, INK);
+  const sway = Math.sin(time * 1.6 + phase) * 0.5;
+  disc(ctx, x, y - 1, 12, 'rgba(236,228,208,.12)');
+  shape(ctx, [x - 4.6, y - 3, x + 4.6, y - 3, x + 3.6, y + 10, x - 3.6, y + 10], colour);
+  disc(ctx, x + sway, y - 7.4, 3.7, '#ece4d0');
+  drawSymbol(ctx, kind, x, y + 1.6, 2.3, '#ece4d0');
 }
 
 function createGame({ sfx, view = TALL, level = 1 }) {
@@ -232,7 +227,7 @@ function createGame({ sfx, view = TALL, level = 1 }) {
   function crash() {
     game.lives--;
     fx.shake = 11;
-    fx.burst(...at(middle(tram.px), middle(tram.py)), '#e4422e', 26, 150);
+    fx.burst(...at(middle(tram.px), middle(tram.py)), '#d1402f', 26, 150);
     sfx('hurt');
     if (game.lives <= 0) {
       game.over = true;
@@ -328,7 +323,7 @@ function createGame({ sfx, view = TALL, level = 1 }) {
     record(trail, middle(tram.px), middle(tram.py));
     if (delivered >= goal()) {
       game.score += 500 * game.level;
-      fx.label('¡Línea completa!', view.w / 2, view.h / 2, '#fff');
+      fx.label('Línea completa', view.w / 2, view.h / 2, '#fff');
       sfx('level');
       pause = 1.9;
       return;
@@ -355,7 +350,7 @@ function createGame({ sfx, view = TALL, level = 1 }) {
       if (hit >= 0 && cars.length) {
         const lost = cars.splice(Math.min(hit, cars.length - 1));
         const [hx, hy] = at(tail[hit].x, tail[hit].y);
-        fx.label(`−${lost.length}`, hx, hy - 12, '#e4422e', '#fff');
+        fx.label(`−${lost.length}`, hx, hy - 12, '#d1402f', '#fff');
         fx.burst(hx, hy, '#fff', 14);
         fx.shake = 5;
         sfx('hurt');
@@ -369,7 +364,7 @@ function createGame({ sfx, view = TALL, level = 1 }) {
     const y = block.y * TILE;
     const w = block.w * TILE;
     const h = block.h * TILE;
-    box(ctx, x + 1, y + 1, w - 2, h - 2, 8, '#8fd3a6');
+    box(ctx, x + 1, y + 1, w - 2, h - 2, 3, '#24453f');
     const used = new Set([...stations, ...waiting].map((spot) => at(spot.sx, spot.sy).join()));
     for (let row = block.y; row < block.y + block.h; row++) {
       for (let column = block.x; column < block.x + block.w; column++) {
@@ -380,16 +375,20 @@ function createGame({ sfx, view = TALL, level = 1 }) {
           continue;
         }
         if (seed < 2) {
-          disc(ctx, cx + 2, cy + 3, 9, '#6bb88a');
-          disc(ctx, cx, cy, 8.5, '#2f8f62');
-          disc(ctx, cx - 2.5, cy - 2.5, 3.5, '#55b27f');
+          disc(ctx, cx, cy, 9, '#2c5246');
+          disc(ctx, cx - 2, cy - 2, 5, '#3b6756');
         } else if (seed < 4) {
-          box(ctx, cx - 9, cy - 9, 21, 21, 2, '#6bb88a');
-          box(ctx, cx - 11, cy - 11, 21, 21, 2, seed === 2 ? '#fff4e3' : '#ffd9c7');
-          box(ctx, cx - 11, cy - 11, 21, 10, 2, seed === 2 ? '#f4694c' : '#d94a67');
+          // Flat roofs with a courtyard, as on a city plan
+          const roof = seed === 2 ? '#586a66' : '#6b6656';
+          box(ctx, cx - 10, cy - 10, 23, 23, 1, '#152b2a');
+          box(ctx, cx - 12, cy - 12, 23, 23, 1, roof);
+          box(ctx, cx - 5, cy - 5, 9, 9, 0.5, '#1f3b38');
+          if ((column + row) % 3 === 0) {
+            box(ctx, cx - 9.5, cy - 9.5, 2.6, 2.6, 0.4, '#f1cf86');
+          }
         } else {
-          disc(ctx, cx - 5, cy + 3, 1.8, '#fff');
-          disc(ctx, cx + 5, cy - 4, 1.8, '#ffe27a');
+          line(ctx, [cx - 7, cy + 5, cx + 7, cy + 5], '#335850', 1.4);
+          line(ctx, [cx - 7, cy - 4, cx + 7, cy - 4], '#335850', 1.4);
         }
       }
     }
@@ -397,14 +396,14 @@ function createGame({ sfx, view = TALL, level = 1 }) {
 
   game.draw = (ctx) => {
     ctx.save();
-    ctx.fillStyle = '#c9ead2';
+    ctx.fillStyle = '#1a3431';
     ctx.fillRect(0, 0, view.w, view.h);
     fx.applyShake(ctx);
     grid.blocks.forEach((block) => drawBlock(ctx, block));
     for (const [width, colour] of [
-      [22, '#f3ead9'],
-      [11, '#5f7a78'],
-      [8, '#f3ead9'],
+      [20, '#101f20'],
+      [11, '#8d9a92'],
+      [8.4, '#101f20'],
     ]) {
       ctx.strokeStyle = colour;
       ctx.lineWidth = width;
@@ -433,10 +432,10 @@ function createGame({ sfx, view = TALL, level = 1 }) {
         y - 13 - station.glow * 3,
         26 + station.glow * 6,
         26 + station.glow * 6,
-        7,
+        3,
         colour,
       );
-      drawSymbol(ctx, station.kind, x, y, 7.5, '#fff');
+      drawSymbol(ctx, station.kind, x, y, 7.5, '#ece4d0');
     }
     waiting.forEach((p) => {
       const [x, y] = at(middle(p.sx), middle(p.sy));
@@ -448,11 +447,11 @@ function createGame({ sfx, view = TALL, level = 1 }) {
         const [dx, dy] = VECTORS[turn(rival.next)];
         const [jx, jy] = at(middle(rival.x + VECTORS[rival.dir][0]), middle(rival.y + VECTORS[rival.dir][1]));
         const [nx, ny] = [jx + dx * 9, jy + dy * 9];
-        shape(ctx, [nx + dx * 8, ny + dy * 8, nx - dy * 6, ny + dx * 6, nx + dy * 6, ny - dx * 6], '#e4422e');
+        shape(ctx, [nx + dx * 8, ny + dy * 8, nx - dy * 6, ny + dx * 6, nx + dy * 6, ny - dx * 6], '#d1402f');
       }
-      carSpots(rival.trail, 1).forEach((car) => drawCar(ctx, ...at(car.x, car.y), lean(car.angle), '#4c5b61'));
+      carSpots(rival.trail, 1).forEach((car) => drawCar(ctx, ...at(car.x, car.y), lean(car.angle), '#7b8583'));
       const [dx, dy] = VECTORS[turn(rival.dir)];
-      drawCar(ctx, x, y, Math.atan2(dy, dx), '#36434a', { cab: true, light: true });
+      drawCar(ctx, x, y, Math.atan2(dy, dx), '#9aa39f', { cab: true, light: true });
     }
     if (!game.over && !(safe > 0 && pause <= 0 && Math.sin(time * 28) > 0.4)) {
       trainSpots().forEach((car, i) => {
@@ -460,16 +459,16 @@ function createGame({ sfx, view = TALL, level = 1 }) {
         if (i < cars.length) {
           drawCar(ctx, x, y, lean(car.angle), LINES[cars[i]].colour, { symbol: cars[i] });
         } else {
-          drawCar(ctx, x, y, lean(car.angle) + Math.PI, '#b92d25', { cab: true });
+          drawCar(ctx, x, y, lean(car.angle) + Math.PI, '#a5342a', { cab: true });
         }
       });
       const [dx, dy] = VECTORS[turn(tram.dir)];
-      drawCar(ctx, ...at(middle(tram.px), middle(tram.py)), Math.atan2(dy, dx), '#e4422e', { cab: true, light: true });
+      drawCar(ctx, ...at(middle(tram.px), middle(tram.py)), Math.atan2(dy, dx), '#d1402f', { cab: true, light: true });
     }
     fx.draw(ctx);
     if (pause > 0 && delivered < goal()) {
-      text(ctx, `Línea ${game.level}`, view.w / 2, view.h / 2 - 16, 30, '#e4422e', '#fff');
-      text(ctx, `Lleva a ${goal()} viajeros`, view.w / 2, view.h / 2 + 14, 15, INK, '#fff');
+      text(ctx, `Línea ${game.level}`, view.w / 2, view.h / 2 - 16, 30, '#ece4d0', INK);
+      text(ctx, `Lleva a ${goal()} viajeros`, view.w / 2, view.h / 2 + 14, 15, '#f1cf86', INK);
     }
     ctx.restore();
   };
@@ -516,7 +515,7 @@ export default {
   song: songs,
   createGame,
   portrait(ctx, time) {
-    drawCar(ctx, 12, 6, -0.12, '#e4422e', { cab: true });
+    drawCar(ctx, 12, 6, -0.12, '#d1402f', { cab: true });
     drawCar(ctx, -10, 8.6, -0.12, LINES[2].colour, { symbol: 2 });
     drawPassenger(ctx, -2, -14, 0, time * 0.6);
   },

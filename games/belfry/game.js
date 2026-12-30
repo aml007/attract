@@ -7,7 +7,7 @@ const RIGHT = 336;
 const NIGHT = 70;
 
 /**
- * floors: standing spans from bottom to top. ladders: [x, floor they start from]. weights and mice: [x..., floor].
+ * floors: standing spans from bottom to top. ladders: [x, floor they start from]. weights and carriages: [x..., floor].
  * swings: pendulums hanging over a floor. shafts: columns where a cog drops on every strike.
  */
 const TOWERS = [
@@ -41,7 +41,7 @@ const TOWERS = [
       [318, 3],
       [312, 4],
     ],
-    mice: [
+    carriages: [
       [90, 270, 1, 42],
       [40, 150, 3, 38],
     ],
@@ -79,7 +79,7 @@ const TOWERS = [
       [40, 2],
       [180, 4],
     ],
-    mice: [
+    carriages: [
       [120, 280, 0, 50],
       [120, 290, 2, 46],
       [70, 200, 4, 44],
@@ -128,7 +128,7 @@ const TOWERS = [
       [322, 2],
       [42, 4],
     ],
-    mice: [
+    carriages: [
       [60, 290, 0, 54],
       [80, 260, 2, 56],
       [200, 300, 3, 40],
@@ -175,7 +175,7 @@ const TOWERS = [
       [40, 3],
       [322, 4],
     ],
-    mice: [
+    carriages: [
       [80, 300, 0, 60],
       [70, 300, 1, 58],
       [80, 270, 3, 60],
@@ -226,7 +226,7 @@ const TOWERS = [
       [40, 3],
       [322, 4],
     ],
-    mice: [
+    carriages: [
       [70, 300, 1, 56],
       [170, 300, 3, 50],
       [130, 300, 4, 52],
@@ -275,7 +275,7 @@ const TOWERS = [
       [322, 3],
       [40, 4],
     ],
-    mice: [
+    carriages: [
       [60, 290, 0, 62],
       [150, 300, 1, 54],
       [70, 300, 2, 62],
@@ -325,27 +325,26 @@ function drawCog(ctx, x, y, radius, angle, fill, hub) {
 }
 
 function drawRinger(ctx, x, y, facing, pose, time) {
-  const stride = pose === 'run' ? Math.sin(time * 17) * 4 : pose === 'air' ? 4 : 0;
+  const stride = pose === 'run' ? Math.sin(time * 16) * 5 : pose === 'air' ? 4 : 0;
   const climb = pose === 'climb' ? Math.sin(y * 0.35) * 3 : 0;
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(facing, 1);
-  line(ctx, [-2, -8, -2 - stride, -1 + climb * 0.4], '#2b1736', 3.6);
-  line(ctx, [2, -8, 2 + stride, -1 - climb * 0.4], '#2b1736', 3.6);
-  shape(ctx, [-5, -18, 5, -18, 6, -6, -6, -6], '#17877a');
-  line(ctx, [-5.6, -9, 5.6, -9], '#f2bf4b', 2);
+  line(ctx, [-1.6, -10, -1.6 - stride, -1 + climb * 0.4], '#11141c', 3.2);
+  line(ctx, [1.6, -10, 1.6 + stride, -1 - climb * 0.4], '#11141c', 3.2);
+  // Shirt, waistcoat and rolled sleeves
+  shape(ctx, [-4.4, -21, 4.4, -21, 4, -9, -4, -9], '#e6dcc6');
+  shape(ctx, [-4.4, -21, -0.6, -21, 0.6, -9, -4, -9], '#7d3a2c');
+  shape(ctx, [4.4, -21, 2.4, -21, 1.6, -9, 4, -9], '#7d3a2c');
   if (pose === 'climb') {
-    line(ctx, [-5, -16, -6, -23 + climb], '#17877a', 3.2);
-    line(ctx, [5, -16, 6, -23 - climb], '#17877a', 3.2);
+    line(ctx, [-4, -19, -5.6, -26 + climb], '#e6dcc6', 2.8);
+    line(ctx, [4, -19, 5.6, -26 - climb], '#e6dcc6', 2.8);
   } else {
-    line(ctx, [2, -16, 6 + stride * 0.4, pose === 'air' ? -21 : -11], '#17877a', 3.2);
+    line(ctx, [-2, -19, -5 - stride * 0.4, -13], '#e6dcc6', 2.8);
+    line(ctx, [2.4, -19, 6 + stride * 0.4, pose === 'air' ? -24 : -13], '#e6dcc6', 2.8);
   }
-  disc(ctx, 0.5, -22, 5, '#f3c39b');
-  if (pose !== 'climb') {
-    disc(ctx, 3, -22.5, 0.9, '#2b1736');
-  }
-  shape(ctx, [-6, -23, -9, -31, -2, -29, 6, -24], '#f2bf4b');
-  line(ctx, [-5.5, -23.5, 5.5, -24.5], '#fff0c2', 2.4);
+  disc(ctx, 0.4, -25.4, 3.9, '#c99a72');
+  shape(ctx, [-3.8, -24.6, -4, -29, 0, -30.4, 4.4, -28.4, 3.6, -27, -1, -26.8], '#241d1c');
   ctx.restore();
 }
 
@@ -353,8 +352,8 @@ function drawBell(ctx, x, y, tilt, bright) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(tilt);
-  disc(ctx, 0, 27, 5, '#8a4d18');
-  ctx.fillStyle = bright ? '#ffd65c' : '#d99a2b';
+  disc(ctx, 0, 27, 5, '#5f3d17');
+  ctx.fillStyle = bright ? '#e9bd5b' : '#a87b30';
   ctx.beginPath();
   ctx.moveTo(-22, 26);
   ctx.quadraticCurveTo(-14, 18, -13, 6);
@@ -363,7 +362,7 @@ function drawBell(ctx, x, y, tilt, bright) {
   ctx.quadraticCurveTo(14, 18, 22, 26);
   ctx.closePath();
   ctx.fill();
-  line(ctx, [-21, 25.5, 21, 25.5], '#8a4d18', 3);
+  line(ctx, [-21, 25.5, 21, 25.5], '#5f3d17', 3);
   line(ctx, [-8, 0, -9, 15], 'rgba(255,255,255,.55)', 3);
   ctx.restore();
 }
@@ -372,31 +371,29 @@ function drawWeight(ctx, x, y, time) {
   const bob = Math.sin(time * 4 + x) * 2;
   disc(ctx, x, y - 12 + bob, 11, 'rgba(255,214,92,.22)');
   line(ctx, [x, y - 22 + bob, x, y - 17 + bob], '#fff0c2', 2);
-  box(ctx, x - 5, y - 18 + bob, 10, 14, 3, '#f2bf4b');
+  box(ctx, x - 5, y - 18 + bob, 10, 14, 3, '#d6a445');
   box(ctx, x - 5, y - 18 + bob, 4, 14, 3, '#ffe39a');
 }
 
-function drawMouse(ctx, x, y, facing, time) {
+/** Clockwork carriage: a low brass trolley with a turning balance wheel. */
+function drawCarriage(ctx, x, y, facing, time) {
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(facing, 1);
-  ctx.strokeStyle = '#efb0c8';
-  ctx.lineWidth = 1.6;
-  ctx.beginPath();
-  ctx.moveTo(-8, -4);
-  ctx.quadraticCurveTo(-15, -3 + Math.sin(time * 12) * 3, -16, -10);
-  ctx.stroke();
-  shape(ctx, [-9, -2, -7, -9, 1, -11, 10, -4, 9, -2], '#cfd3e6');
-  disc(ctx, 0, -10, 3.4, '#efb0c8');
-  disc(ctx, 6, -5.6, 1.1, '#2b1736');
-  disc(ctx, 10, -3.6, 1.3, '#e4422e');
+  shape(ctx, [-10, -3, -10, -7, 5, -7, 11, -3], '#7a7f86');
+  shape(ctx, [-10, -6, -10, -7.4, 5, -7.4, 7, -6], '#c9ced2');
   ctx.save();
-  ctx.translate(-4, -10);
-  ctx.rotate(time * 7);
-  line(ctx, [-4, 0, 4, 0], '#f2bf4b', 2.4);
+  ctx.translate(-2, -9);
+  ctx.rotate(time * 6);
+  disc(ctx, 0, 0, 4.6, '#d6a445');
+  disc(ctx, 0, 0, 3, '#1d222b');
+  line(ctx, [-4, 0, 4, 0], '#d6a445', 1.4);
   ctx.restore();
-  disc(ctx, -5, -2, 2, '#2b1736');
-  disc(ctx, 5, -2, 2, '#2b1736');
+  for (const wheel of [-6, 5]) {
+    disc(ctx, wheel, -2.6, 2.7, '#11141c');
+    disc(ctx, wheel, -2.6, 1, '#c9ced2');
+  }
+  disc(ctx, 9.4, -4, 1.4, Math.sin(time * 10) > 0 ? '#ff6b45' : '#8e2f1c');
   ctx.restore();
 }
 
@@ -443,12 +440,12 @@ function createGame({ sfx, view = TALL, level = 1 }) {
   function hazards(at) {
     const t = at * pace;
     const list = [];
-    tower.mice.forEach(([from, to, floor, speed], i) => {
+    tower.carriages.forEach(([from, to, floor, speed], i) => {
       const span = to - from;
       const travel = (t * speed + i * 60) % (span * 2);
       const forward = travel < span;
       list.push({
-        kind: 'mouse',
+        kind: 'carriage',
         x: from + (forward ? travel : span * 2 - travel),
         y: FLOOR_Y[floor],
         facing: forward ? 1 : -1,
@@ -552,7 +549,7 @@ function createGame({ sfx, view = TALL, level = 1 }) {
     game.lives--;
     sfx('hurt');
     fx.shake = 10;
-    fx.burst(body.x, body.y - 12, '#17877a', 22, 140);
+    fx.burst(body.x, body.y - 12, '#e6dcc6', 22, 140);
     if (game.lives <= 0) {
       game.over = true;
     } else {
@@ -612,8 +609,8 @@ function createGame({ sfx, view = TALL, level = 1 }) {
       if (!weight.taken && Math.abs(weight.x - body.x) < 13 && Math.abs(weight.y - body.y) < 26) {
         weight.taken = true;
         game.score += 300;
-        fx.label('300', weight.x, weight.y - 26, '#ffd65c');
-        fx.burst(weight.x, weight.y - 12, '#ffd65c', 14);
+        fx.label('300', weight.x, weight.y - 26, '#e9bd5b');
+        fx.burst(weight.x, weight.y - 12, '#e9bd5b', 14);
         sfx('chime', weights.filter((w) => w.taken).length * 2);
       }
     }
@@ -624,7 +621,7 @@ function createGame({ sfx, view = TALL, level = 1 }) {
       sfx('warn');
     }
     for (const hazard of list) {
-      const over = hazard.kind === 'mouse' && !body.ground && !body.ladder && Math.abs(hazard.x - body.x) < 9;
+      const over = hazard.kind === 'carriage' && !body.ground && !body.ladder && Math.abs(hazard.x - body.x) < 9;
       if (over && body.y < hazard.y - 11 && body.y > hazard.y - 50 && !jumped.has(hazard.id)) {
         jumped.add(hazard.id);
         game.score += 100;
@@ -637,15 +634,15 @@ function createGame({ sfx, view = TALL, level = 1 }) {
       }
     }
     if (clock >= NIGHT) {
-      fx.label('¡Medianoche!', 180, 230, '#ffd65c');
+      fx.label('Medianoche', 180, 230, '#e9bd5b');
       lose();
       return;
     }
     if (weights.every((w) => w.taken) && body.ground && body.y === FLOOR_Y[5] && Math.abs(body.x - 180) < 14) {
       const bonus = Math.round(NIGHT - clock) * 20;
       game.score += 1000 + bonus;
-      fx.label(`${1000 + bonus}`, 180, 120, '#ffd65c');
-      fx.burst(180, 50, '#ffd65c', 34, 170);
+      fx.label(`${1000 + bonus}`, 180, 120, '#e9bd5b');
+      fx.burst(180, 50, '#e9bd5b', 34, 170);
       fx.shake = 7;
       ringing = 2.2;
       sfx('bell');
@@ -654,34 +651,34 @@ function createGame({ sfx, view = TALL, level = 1 }) {
   };
 
   function drawTower(ctx) {
-    ctx.fillStyle = '#3a1d49';
+    ctx.fillStyle = '#1d222b';
     ctx.fillRect(0, 0, 360, 480);
     // The dial seen from inside, with the time that is left
-    disc(ctx, 180, 262, 148, '#4d2a5e');
-    disc(ctx, 180, 262, 136, '#5d3570');
+    disc(ctx, 180, 262, 148, '#262d38');
+    disc(ctx, 180, 262, 136, '#303946');
     for (let hour = 0; hour < 12; hour++) {
       const a = (hour / 12) * TAU;
       line(
         ctx,
         [180 + Math.sin(a) * 116, 262 - Math.cos(a) * 116, 180 + Math.sin(a) * 128, 262 - Math.cos(a) * 128],
-        '#8a5a9c',
+        '#5e6b7b',
         hour % 3 ? 4 : 9,
       );
     }
     const share = Math.min(1, clock / NIGHT);
     const minute = share * TAU;
     const late = share > 0.8;
-    line(ctx, [180, 262, 180 + Math.sin(minute) * 108, 262 - Math.cos(minute) * 108], late ? '#e4422e' : '#a572b8', 7);
+    line(ctx, [180, 262, 180 + Math.sin(minute) * 108, 262 - Math.cos(minute) * 108], late ? '#e4422e' : '#8492a3', 7);
     const hour = ((11 + share) / 12) * TAU;
-    line(ctx, [180, 262, 180 + Math.sin(hour) * 70, 262 - Math.cos(hour) * 70], late ? '#e4422e' : '#a572b8', 11);
-    drawCog(ctx, 62, 420, 46, time * 0.4, '#4a2759', '#3a1d49');
-    drawCog(ctx, 306, 196, 38, -time * 0.5, '#4a2759', '#3a1d49');
-    ctx.fillStyle = '#ee8fb4';
+    line(ctx, [180, 262, 180 + Math.sin(hour) * 70, 262 - Math.cos(hour) * 70], late ? '#e4422e' : '#8492a3', 11);
+    drawCog(ctx, 62, 420, 46, time * 0.4, '#2a313d', '#1d222b');
+    drawCog(ctx, 306, 196, 38, -time * 0.5, '#2a313d', '#1d222b');
+    ctx.fillStyle = '#8b8577';
     ctx.fillRect(0, 0, 18, 480);
     ctx.fillRect(342, 0, 18, 480);
     for (let y = 0; y < 480; y += 24) {
       const shift = (y / 24) % 2 ? 0 : 9;
-      ctx.fillStyle = '#d06f98';
+      ctx.fillStyle = '#6d685d';
       ctx.fillRect(0, y, 18, 2);
       ctx.fillRect(342, y, 18, 2);
       ctx.fillRect(shift, y, 2, 24);
@@ -702,39 +699,39 @@ function createGame({ sfx, view = TALL, level = 1 }) {
       line(
         ctx,
         [x, 0, x, 450],
-        list.some((h) => h.warn && h.x === x) && Math.sin(time * 26) > 0 ? '#ff8a5c' : '#7c4f8e',
+        list.some((h) => h.warn && h.x === x) && Math.sin(time * 26) > 0 ? '#ff8a5c' : '#46505e',
         2,
       );
       ctx.setLineDash([]);
     }
     for (const [x, floor] of tower.ladders) {
       const top = FLOOR_Y[floor + 1];
-      line(ctx, [x - 7, top, x - 7, FLOOR_Y[floor]], '#e8b98c', 2.6);
-      line(ctx, [x + 7, top, x + 7, FLOOR_Y[floor]], '#e8b98c', 2.6);
+      line(ctx, [x - 7, top, x - 7, FLOOR_Y[floor]], '#a3957d', 2.6);
+      line(ctx, [x + 7, top, x + 7, FLOOR_Y[floor]], '#a3957d', 2.6);
       for (let y = top + 8; y < FLOOR_Y[floor]; y += 10) {
-        line(ctx, [x - 7, y, x + 7, y], '#e8b98c', 2.2);
+        line(ctx, [x - 7, y, x + 7, y], '#a3957d', 2.2);
       }
     }
     tower.floors.forEach((spans, floor) => {
       for (const [from, to] of spans) {
         const x = from === LEFT ? 18 : from;
         const w = (to === RIGHT ? 342 : to) - x;
-        box(ctx, x, FLOOR_Y[floor], w, 9, 2, '#a2512f');
-        box(ctx, x, FLOOR_Y[floor], w, 4, 2, '#f0a05c');
+        box(ctx, x, FLOOR_Y[floor], w, 9, 2, '#4f3a2c');
+        box(ctx, x, FLOOR_Y[floor], w, 4, 2, '#a87b4f');
         for (let nail = x + 12; nail < x + w - 4; nail += 28) {
-          disc(ctx, nail, FLOOR_Y[floor] + 6.4, 1.1, '#5b2a1c');
+          disc(ctx, nail, FLOOR_Y[floor] + 6.4, 1.1, '#2a1e17');
         }
       }
     });
-    ctx.fillStyle = '#2b1736';
+    ctx.fillStyle = '#11141c';
     ctx.fillRect(18, 459, 324, 21);
     // Bell and rope
-    line(ctx, [120, 14, 240, 14], '#a2512f', 9);
+    line(ctx, [120, 14, 240, 14], '#4f3a2c', 9);
     const tilt = ringing > 0 ? Math.sin(time * 13) * 0.45 : 0;
     drawBell(ctx, 180, 27, tilt, ready);
-    line(ctx, [180, 58, 180 + Math.sin(time * 2) * 2, 88], ready ? '#fff0c2' : '#8a5a9c', 2.5);
+    line(ctx, [180, 58, 180 + Math.sin(time * 2) * 2, 88], ready ? '#fff0c2' : '#5e6b7b', 2.5);
     if (ready && !ringing) {
-      disc(ctx, 180, 90, 4 + Math.sin(time * 8), '#ffd65c');
+      disc(ctx, 180, 90, 4 + Math.sin(time * 8), '#e9bd5b');
     }
     for (const weight of weights) {
       if (!weight.taken) {
@@ -742,16 +739,16 @@ function createGame({ sfx, view = TALL, level = 1 }) {
       }
     }
     for (const hazard of list) {
-      if (hazard.kind === 'mouse') {
-        drawMouse(ctx, hazard.x, hazard.y, hazard.facing, time);
+      if (hazard.kind === 'carriage') {
+        drawCarriage(ctx, hazard.x, hazard.y, hazard.facing, time);
       } else if (hazard.kind === 'swing') {
         line(ctx, [hazard.px, hazard.py, hazard.x, hazard.y], '#fff0c2', 2);
-        disc(ctx, hazard.px, hazard.py, 3, '#f2bf4b');
-        disc(ctx, hazard.x, hazard.y, 10, '#8a4d18');
-        disc(ctx, hazard.x, hazard.y, 8.4, '#f2bf4b');
+        disc(ctx, hazard.px, hazard.py, 3, '#d6a445');
+        disc(ctx, hazard.x, hazard.y, 10, '#5f3d17');
+        disc(ctx, hazard.x, hazard.y, 8.4, '#d6a445');
         disc(ctx, hazard.x - 2.5, hazard.y - 2.5, 3, '#fff0c2');
       } else {
-        drawCog(ctx, hazard.x, hazard.warn ? 14 + Math.sin(time * 40) : hazard.y, 12, time * 5, '#ff8a5c', '#3a1d49');
+        drawCog(ctx, hazard.x, hazard.warn ? 14 + Math.sin(time * 40) : hazard.y, 12, time * 5, '#ff8a5c', '#1d222b');
       }
     }
     if (!game.over && !(safe > 0 && pause <= 0 && Math.sin(time * 30) > 0.4)) {
@@ -762,15 +759,15 @@ function createGame({ sfx, view = TALL, level = 1 }) {
     ctx.restore();
     for (const weight of weights) {
       if (!weight.taken) {
-        camera.point(ctx, weight.x, weight.y - 12, '#ffd65c', '#2b1736');
+        camera.point(ctx, weight.x, weight.y - 12, '#e9bd5b', '#11141c');
       }
     }
     if (ready && !ringing) {
-      camera.point(ctx, 180, 60, '#fff0c2', '#2b1736');
+      camera.point(ctx, 180, 60, '#fff0c2', '#11141c');
     }
     if (pause > 0) {
-      text(ctx, `Torre ${game.level}`, 180, view.h / 2 - 14, 30, '#ffd65c', '#2b1736');
-      text(ctx, 'Tres pesas y a la campana', 180, view.h / 2 + 16, 15, '#fff', '#2b1736');
+      text(ctx, `Torre ${game.level}`, 180, view.h / 2 - 14, 30, '#e9bd5b', '#11141c');
+      text(ctx, 'Tres pesas y a la campana', 180, view.h / 2 + 16, 15, '#fff', '#11141c');
     }
     ctx.restore();
   };
@@ -885,6 +882,6 @@ export default {
   portrait(ctx, time) {
     drawBell(ctx, 13, -20, Math.sin(time * 2) * 0.15, true);
     drawRinger(ctx, -9, 17, 1, 'run', time * 0.4);
-    drawMouse(ctx, 20, 17, -1, time * 0.4);
+    drawCarriage(ctx, 20, 17, -1, time * 0.4);
   },
 };

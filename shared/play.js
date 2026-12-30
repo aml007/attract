@@ -127,7 +127,7 @@ let ending = 0;
 function finish() {
   const record = saveScore(slug, game.score);
   play('over');
-  $('overlay-title').textContent = record ? '¡Nuevo récord!' : 'Fin de la partida';
+  $('overlay-title').textContent = record ? 'Nuevo récord' : 'Fin de la partida';
   $('overlay-text').textContent = `${formatScore(game.score)} puntos, nivel ${game.level}.`;
   $('start').textContent = 'Otra partida';
   $('restart').textContent = `Seguir en el nivel ${game.level}`;

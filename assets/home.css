@@ -37,7 +37,7 @@ body {
   left: 0;
   height: var(--floor);
   border-top: 12px solid var(--ink);
-  background: #fbeef0 url('images/terrazzo.svg') 0 0 / 420px;
+  background: #efedea url('images/terrazzo.svg') 0 0 / 420px;
   content: '';
 }
 
@@ -91,24 +91,24 @@ body {
 }
 
 [data-game='lamplighter'] {
-  --backdrop: #10143a;
-  --body: #2746d6;
-  --trim: #ffc857;
-  --letters: #17132b;
+  --backdrop: #0d1024;
+  --body: #24407f;
+  --trim: #e6a544;
+  --letters: #0d1024;
 }
 
 [data-game='last-tram'] {
-  --backdrop: #c9ead2;
-  --body: #0b7a57;
-  --trim: #ffd9e4;
-  --letters: #b4261a;
+  --backdrop: #24453f;
+  --body: #1f5148;
+  --trim: #ece4d0;
+  --letters: #8e2f24;
 }
 
 [data-game='belfry'] {
-  --backdrop: #5d3570;
-  --body: #ee8fb4;
-  --trim: #3a1d49;
-  --letters: #ffd65c;
+  --backdrop: #303946;
+  --body: #b5ab98;
+  --trim: #262d38;
+  --letters: #e9bd5b;
 }
 
 [data-game='counterform'] {
@@ -119,10 +119,10 @@ body {
 }
 
 [data-game='carry-on'] {
-  --backdrop: #9fe0d5;
-  --body: #4a2672;
-  --trim: #9fe0d5;
-  --letters: #142f36;
+  --backdrop: #b9c4c2;
+  --body: #38415c;
+  --trim: #b9c9c6;
+  --letters: #10242a;
 }
 
 .marquee {
@@ -229,7 +229,7 @@ body {
 }
 
 [data-game='belfry'] .stick::before {
-  background: radial-gradient(circle at 34% 32%, #fff 0 9%, transparent 10%), #ffd65c;
+  background: radial-gradient(circle at 34% 32%, #fff 0 9%, transparent 10%), #e9bd5b;
 }
 
 .keys {
@@ -318,7 +318,7 @@ body {
 }
 
 .game[data-game='belfry'] {
-  color: #2b1736;
+  color: #11141c;
 }
 
 .game h2 {
@@ -365,12 +365,12 @@ body {
 }
 
 .game[data-game='lamplighter'] .picture {
-  background: #10143a;
+  background: #0d1024;
 }
 
 .game[data-game='last-tram'] .picture {
   border-radius: 50% 50% 24px 24px;
-  background: #c9ead2;
+  background: #24453f;
 }
 
 .picture canvas {
@@ -380,7 +380,7 @@ body {
 
 .manual {
   padding: 3.6rem clamp(1.4rem, 7vw, 8rem);
-  background: #fbeef0;
+  background: #efedea;
 }
 
 .manual h2 {

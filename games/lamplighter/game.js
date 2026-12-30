@@ -34,7 +34,7 @@ const MAPS = [
     { h: 4, w: [4, 3, 4] },
   ],
 ];
-const ROOFS = ['#e8556d', '#2fb3a3', '#f08a3c', '#8d6be8', '#4c9be8'];
+const ROOFS = ['#a8483b', '#3f6f73', '#b9803a', '#5c5478', '#4a688c'];
 const DAZZLE = 5.5;
 const START = [7, 19];
 
@@ -50,68 +50,71 @@ const songs = {
 };
 
 function drawLamplighter(ctx, x, y, time, facing = 1, moving = true) {
-  const step = moving ? Math.sin(time * 16) : 0;
+  const step = moving ? Math.sin(time * 14) : 0;
   ctx.save();
   ctx.translate(x, y);
-  const glow = ctx.createRadialGradient(9 * facing, -6, 1, 9 * facing, -6, 34);
-  glow.addColorStop(0, 'rgba(255,226,140,.75)');
-  glow.addColorStop(1, 'rgba(255,200,90,0)');
+  const glow = ctx.createRadialGradient(10 * facing, -5, 1, 10 * facing, -5, 38);
+  glow.addColorStop(0, 'rgba(255,214,130,.8)');
+  glow.addColorStop(1, 'rgba(255,180,80,0)');
   ctx.fillStyle = glow;
-  ctx.fillRect(-40, -44, 80, 80);
+  ctx.fillRect(-44, -48, 88, 88);
   ctx.scale(facing, 1);
-  line(ctx, [-2, 6, -3 - step * 2.5, 11], '#17132b', 3);
-  line(ctx, [2, 6, 3 + step * 2.5, 11], '#17132b', 3);
-  shape(ctx, [-4, -4, 4, -4, 7, 8, -7, 8], '#e4422e');
-  shape(ctx, [-4, -4, 0, -4, -1, 8, -7, 8], '#b92d25');
-  disc(ctx, 0.5, -7, 4.2, '#f6c79b');
-  line(ctx, [-5.5, -9.5, 6.5, -9.5], '#17132b', 2.4);
-  box(ctx, -3.4, -15, 7, 6, 1, '#17132b');
-  line(ctx, [3, 0, 9, -2, 9, -14], '#c78b4a', 1.8);
-  box(ctx, 6.4, -13, 5.2, 7, 1.4, '#fff3b8');
-  line(ctx, [6, -13.4, 12, -13.4], '#17132b', 1.6);
+  line(ctx, [-1.5, 6, -2 - step * 3, 11.5], '#0b0d1c', 2.6);
+  line(ctx, [1.5, 6, 2 + step * 3, 11.5], '#0b0d1c', 2.6);
+  // Long coat, lit from the lantern's side
+  shape(ctx, [-3.4, -7, 3.4, -7, 5.6, 8.5, -6.4 - step, 8.5], '#7a2f2a');
+  shape(ctx, [1.6, -7, 3.4, -7, 5.6, 8.5, 2.6, 8.5], '#c0603f');
+  disc(ctx, 0.4, -10, 3.1, '#c99a72');
+  shape(ctx, [-3.6, -8.4, 3.6, -8.4, 2.6, -5.6, -3, -5.6], '#ece4d0');
+  line(ctx, [-4.6, -11.8, 5.2, -11.8], '#0b0d1c', 1.8);
+  shape(ctx, [-3, -12, 3.4, -12, 2.8, -15.6, -2.4, -15.6], '#0b0d1c');
+  line(ctx, [2, -4, 10, -6, 10, -13], '#0b0d1c', 1.8);
+  box(ctx, 7.8, -12, 4.6, 7, 0.8, '#ffe3a0');
+  line(ctx, [7.4, -12.4, 12.8, -12.4], '#0b0d1c', 1.5);
+  line(ctx, [7.4, -4.8, 12.8, -4.8], '#0b0d1c', 1.5);
   ctx.restore();
 }
 
 const MOTHS = {
-  hunter: { wing: '#ff6f91', spot: '#ffd7e1' },
-  drifter: { wing: '#59d3c8', spot: '#d9fffb' },
-  snuffer: { wing: '#b8a6ff', spot: '#40327e' },
+  hunter: { wing: '#b8473d', vein: '#f0b9a0' },
+  drifter: { wing: '#5f8f94', vein: '#cfe3df' },
+  snuffer: { wing: '#77699a', vein: '#d6cde8' },
 };
 
 function drawMoth(ctx, moth, x, y, time) {
-  const flap = 0.45 + 0.55 * Math.abs(Math.sin(time * 11 + moth.phase));
+  const flap = 0.4 + 0.6 * Math.abs(Math.sin(time * 9 + moth.phase));
   const dazed = moth.dazed > 0;
   const blinking = dazed && moth.dazed < 1.6 && Math.sin(time * 22) > 0;
-  const look = MOTHS[moth.kind];
-  const wing = dazed && !blinking ? '#fff6cf' : look.wing;
-  const spot = dazed && !blinking ? '#f0c04a' : look.spot;
+  const bright = dazed && !blinking;
+  const wing = bright ? '#f7e7bd' : MOTHS[moth.kind].wing;
+  const vein = bright ? '#b98a3a' : MOTHS[moth.kind].vein;
   ctx.save();
-  ctx.translate(x, y + Math.sin(time * 5 + moth.phase) * 2);
+  ctx.translate(x, y + Math.sin(time * 5 + moth.phase) * 1.5);
   ctx.rotate(dazed ? Math.sin(time * 9) * 0.5 : 0);
   for (const side of [-1, 1]) {
     ctx.save();
     ctx.scale(side * flap, 1);
-    shape(ctx, [1, -3, 12, -10, 13, -1, 5, 2], wing);
-    shape(ctx, [1, 0, 9, 2, 8, 10, 2, 6], wing);
-    disc(ctx, 8.5, -4.5, 2.2, spot);
+    shape(ctx, [1, -2, 7, -10, 14, -9, 11, 0, 4, 2], wing);
+    shape(ctx, [1, 0, 8, 1, 9.5, 7, 4.5, 9.5], wing);
+    line(ctx, [2, -2, 12, -8], vein, 0.9);
+    line(ctx, [2, -1, 10.5, -2.4], vein, 0.9);
+    line(ctx, [2, 1.5, 7, 7], vein, 0.9);
     ctx.restore();
-    line(ctx, [side, -5, side * 4, -11], '#17132b', 1.2);
+    line(ctx, [side * 0.6, -6, side * 3, -9.5, side * 5, -10.5], '#0b0d1c', 0.9);
   }
-  ctx.fillStyle = '#17132b';
+  ctx.fillStyle = '#0b0d1c';
   ctx.beginPath();
-  ctx.ellipse(0, 1, 2.6, 7, 0, 0, TAU);
+  ctx.ellipse(0, 0.5, 1.8, 6.8, 0, 0, TAU);
   ctx.fill();
-  disc(ctx, -1.6, -3.5, 1.3, '#fff');
-  disc(ctx, 1.6, -3.5, 1.3, '#fff');
   ctx.restore();
 }
 
 function drawOil(ctx, x, y, time) {
   const bob = Math.sin(time * 5) * 1.5;
-  disc(ctx, x, y + bob, 11, 'rgba(120,255,190,.25)');
-  box(ctx, x - 5, y - 4 + bob, 10, 12, 3, '#3fce8d');
-  box(ctx, x - 5, y - 4 + bob, 4, 12, 3, '#a5f5cb');
-  box(ctx, x - 2, y - 10 + bob, 4, 7, 1, '#3fce8d');
+  disc(ctx, x, y + bob, 11, 'rgba(190,220,180,.22)');
+  box(ctx, x - 5, y - 4 + bob, 10, 12, 3, '#7fa98a');
+  box(ctx, x - 5, y - 4 + bob, 4, 12, 3, '#cfe0c8');
+  box(ctx, x - 2, y - 10 + bob, 4, 7, 1, '#7fa98a');
   box(ctx, x - 3, y - 11 + bob, 6, 3, 1, '#c78b4a');
 }
 
@@ -234,8 +237,8 @@ function createGame({ sfx, view = TALL, level = 1 }) {
       if (Math.hypot(oil.x - player.px, oil.y - player.py) < 0.6) {
         boost = 6;
         game.score += 150;
-        fx.label('¡Aceite!', ...at(oil.x, oil.y), '#a5f5cb');
-        fx.burst(...at(oil.x, oil.y), '#3fce8d', 14);
+        fx.label('Aceite', ...at(oil.x, oil.y), '#cfe0c8');
+        fx.burst(...at(oil.x, oil.y), '#7fa98a', 14);
         sfx('chime', 3);
         oil = null;
       } else if (oil.life <= 0) {
@@ -258,7 +261,7 @@ function createGame({ sfx, view = TALL, level = 1 }) {
     game.lives--;
     sfx('hurt');
     fx.shake = 9;
-    fx.burst(...at(player.px, player.py), '#e4422e', 24, 130);
+    fx.burst(...at(player.px, player.py), '#e6a544', 24, 130);
     if (game.lives <= 0) {
       game.over = true;
     } else {
@@ -298,7 +301,7 @@ function createGame({ sfx, view = TALL, level = 1 }) {
     }
     if (remaining() === 0) {
       game.score += 500 * game.level;
-      fx.label('¡Ciudad encendida!', view.w / 2, view.h / 2, '#ffe28c');
+      fx.label('Ciudad encendida', view.w / 2, view.h / 2, '#ffe28c');
       sfx('level');
       pause = 1.9;
       return;
@@ -340,28 +343,28 @@ function createGame({ sfx, view = TALL, level = 1 }) {
     const roof = ROOFS[(block.id * 3 + game.level) % ROOFS.length];
     if (block.id % 4 === 2) {
       // Park
-      box(ctx, x + 2, y + 2, w - 4, h - 4, 9, on ? '#2f9e6b' : '#1f3268');
+      box(ctx, x + 2, y + 2, w - 4, h - 4, 9, on ? '#3c6b52' : '#1a2340');
       for (let i = 0; i < block.w * block.h - 1; i++) {
         const tx = x + 14 + ((i * 41) % (w - 26));
         const ty = y + 14 + ((i * 29) % (h - 26));
-        disc(ctx, tx, ty + 2, 8, on ? '#1f7a55' : '#18264f');
-        disc(ctx, tx - 1, ty - 1, 7, on ? '#57c987' : '#2a4183');
+        disc(ctx, tx, ty + 2, 8, on ? '#264a3a' : '#121a30');
+        disc(ctx, tx - 1, ty - 1, 7, on ? '#6d9a74' : '#202c4b');
       }
       return;
     }
-    box(ctx, x + 2, y + 2, w - 4, h - 4, 4, on ? '#ffd98a' : '#141a45');
+    box(ctx, x + 2, y + 2, w - 4, h - 4, 4, on ? '#d9a95a' : '#0a0d1e');
     const houses = Math.max(1, Math.round(block.w / 2));
     const width = (w - 8) / houses;
     for (let i = 0; i < houses; i++) {
       const hx = x + 4 + i * width;
-      box(ctx, hx + 1, y + 4, width - 2, h - 8, 3, on ? roof : '#2b3a80');
+      box(ctx, hx + 1, y + 4, width - 2, h - 8, 3, on ? roof : '#232a48');
       box(ctx, hx + 1, y + 4, width - 2, (h - 8) * 0.42, 3, on ? 'rgba(255,255,255,.22)' : 'rgba(255,255,255,.05)');
       const rows = block.h - 1;
       for (let row = 0; row < rows; row++) {
         for (const column of [0.28, 0.72]) {
           const wx = hx + width * column - 3.5;
           const wy = y + h - 14 - row * 20;
-          box(ctx, wx, wy, 7, 8, 1.5, on ? '#fff3b8' : '#1a2358');
+          box(ctx, wx, wy, 7, 8, 1.5, on ? '#fff3b8' : '#12162b');
         }
       }
     }
@@ -398,18 +401,18 @@ function createGame({ sfx, view = TALL, level = 1 }) {
 
   game.draw = (ctx) => {
     ctx.save();
-    ctx.fillStyle = '#10143a';
+    ctx.fillStyle = '#0d1024';
     ctx.fillRect(0, 0, view.w, view.h);
     fx.applyShake(ctx);
     drawStreets(ctx, new Set(grid.streets), [
-      [21, '#262f72'],
-      [17, '#2f3a86'],
+      [21, '#1d2342'],
+      [17, '#262d50'],
     ]);
     // Lit streets run together like a river of light.
     drawStreets(ctx, lit, [
-      [22, '#b5642a'],
-      [17, '#ffc857'],
-      [6, '#ffe59a'],
+      [22, '#7c4a26'],
+      [17, '#e6a544'],
+      [6, '#ffd98a'],
     ]);
     grid.blocks.forEach((block) => drawBlock(ctx, block));
     if (oil && (oil.life > 2 || Math.sin(time * 20) > 0)) {
@@ -418,7 +421,7 @@ function createGame({ sfx, view = TALL, level = 1 }) {
     if (!(safe > 0 && pause <= 0 && Math.sin(time * 30) > 0.3) && !game.over) {
       const [x, y] = at(player.px, player.py);
       if (boost > 0) {
-        disc(ctx, x, y, 17 + Math.sin(time * 12) * 2, 'rgba(120,255,190,.35)');
+        disc(ctx, x, y, 17 + Math.sin(time * 12) * 2, 'rgba(255,214,130,.3)');
       }
       drawLamplighter(ctx, x, y, time, facing, Boolean(player.dir));
     }
@@ -429,7 +432,7 @@ function createGame({ sfx, view = TALL, level = 1 }) {
     }
     fx.draw(ctx);
     if (pause > 0 && remaining() > 0) {
-      text(ctx, `Noche ${game.level}`, view.w / 2, view.h / 2, 30, '#ffe28c', '#10143a');
+      text(ctx, `Noche ${game.level}`, view.w / 2, view.h / 2, 30, '#ffe28c', '#0d1024');
     }
     ctx.restore();
   };
