@@ -32,7 +32,7 @@ body[data-game='belfry'] {
   --on: #11141c;
 }
 
-body[data-game='perihelion'] {
+body[data-game='umbra'] {
   --body: #a83a2a;
   --trim: #ece5d3;
   --on: #fff;
@@ -294,7 +294,7 @@ main {
     --pad: 172px;
   }
 
-  body[data-game='perihelion'] {
+  body[data-game='umbra'] {
     --pad: 104px;
   }
 

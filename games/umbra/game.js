@@ -911,8 +911,8 @@ function createGame({ sfx, view = TALL, level = 1 }) {
 }
 
 export default {
-  slug: 'perihelion',
-  title: 'Perihelio',
+  slug: 'umbra',
+  title: 'Umbra',
   controls: 'drag',
   wide: { w: 480, h: 360 },
   song: songs,

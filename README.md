@@ -11,7 +11,7 @@ Five original arcade games in the spirit of the eighties, on one yellow wall. Th
 | Candil           | Maze                | `games/lamplighter` | Walk around a whole block to light it and dazzle moths                     |
 | Último tranvía   | Maze                | `games/last-tram`   | A cab at each end, and every passenger makes you longer                    |
 | Campanario       | Climbing platformer | `games/belfry`      | Every hazard keeps time with the clock                                     |
-| Perihelio        | Formation shooter   | `games/perihelion`  | Failing reactors overload their wingmen, and a mothership every five waves |
+| Umbra            | Formation shooter   | `games/umbra`       | Failing reactors overload their wingmen, and a mothership every five waves |
 | Equipaje de mano | Lane crossing       | `games/carry-on`    | Each gate opens the next one on the opposite side                          |
 
 Names, characters, levels, art and music are original. The interface is in Spanish; the code is in English.

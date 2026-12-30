@@ -111,7 +111,7 @@ body {
   --letters: #e9bd5b;
 }
 
-[data-game='perihelion'] {
+[data-game='umbra'] {
   --backdrop: #1b1833;
   --body: #a83a2a;
   --trim: #ece5d3;
@@ -169,11 +169,11 @@ body {
   clip-path: polygon(0 100%, 0 45%, 50% 0, 100% 45%, 100% 100%);
 }
 
-[data-game='perihelion'] .marquee {
+[data-game='umbra'] .marquee {
   height: 31cqw;
   padding-top: 10cqw;
   clip-path: polygon(0 48%, 100% 0, 100% 100%, 0 100%);
-  font-size: 12.4cqw;
+  font-size: 14cqw;
 }
 
 [data-game='carry-on'] .marquee {
@@ -356,7 +356,7 @@ body {
   border-radius: 50% 50% 0 0;
 }
 
-.game[data-game='perihelion'] .picture {
+.game[data-game='umbra'] .picture {
   border-radius: 0;
 }
 
