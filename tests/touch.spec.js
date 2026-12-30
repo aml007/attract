@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 700 } });
 
-for (const mode of ['steer', 'hold', 'hop']) {
+for (const mode of ['steer', 'hop']) {
   test(`touch area: ${mode}`, async ({ page }) => {
     await page.goto('/index.html');
     const seen = await page.evaluate(async (kind) => {
@@ -37,7 +37,7 @@ for (const mode of ['steer', 'hold', 'hop']) {
     expect(seen.right.taps).toBe(mode === 'hop' ? 2 : 1);
     expect(seen.back).toBe('left');
     expect(seen.released).toBe(true);
-    expect(seen.tapped).toBe(mode === 'hold' ? null : 'up');
+    expect(seen.tapped).toBe('up');
   });
 }
 
@@ -51,10 +51,6 @@ for (const game of ['lamplighter', 'last-tram', 'belfry', 'fireworks', 'carry-on
     expect(screen.y + screen.height).toBeLessThanOrEqual(340);
     const area = await page.locator('.zone, .strip').boundingBox();
     expect(area.x).toBeGreaterThanOrEqual(screen.x + screen.width);
-    if (game === 'belfry') {
-      const jump = await page.locator('#jump').boundingBox();
-      expect(jump.x + jump.width).toBeLessThanOrEqual(screen.x);
-    }
   });
 }
 
@@ -89,4 +85,42 @@ test('the tram can change direction with and without coaches', async ({ page }) 
     return failures;
   });
   expect(problems).toEqual([]);
+});
+
+test('one thumb is enough to run, jump and stop', async ({ page }) => {
+  await page.goto('/index.html');
+  const seen = await page.evaluate(async () => {
+    const { bindRunner } = await import('/shared/touch.js');
+    const { createInput } = await import('/shared/input.js');
+    const zone = document.createElement('div');
+    zone.style.cssText = 'position:fixed;left:0;top:0;width:300px;height:200px';
+    zone.setPointerCapture = () => {};
+    document.body.append(zone);
+    const input = createInput();
+    bindRunner(zone, input);
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    const send = (type, x, y) =>
+      zone.dispatchEvent(new PointerEvent(type, { pointerId: 1, clientX: x, clientY: y, cancelable: true }));
+    send('pointerdown', 100, 150);
+    for (let i = 1; i <= 10; i++) {
+      send('pointermove', 100 + i * 4, 150 - i * 2);
+      await wait(40);
+    }
+    const running = { right: Boolean(input.held.right), up: Boolean(input.held.up) };
+    for (let i = 1; i <= 6; i++) {
+      send('pointermove', 140, 130 - i * 8);
+      await wait(8);
+    }
+    const jumping = { right: Boolean(input.held.right), up: Boolean(input.held.up) };
+    send('pointerup', 140, 82);
+    const stopped = !Object.values(input.held).some(Boolean);
+    input.endStep();
+    send('pointerdown', 100, 100);
+    send('pointerup', 100, 100);
+    return { running, jumping, stopped, tap: [...input.taps] };
+  });
+  expect(seen.running).toEqual({ right: true, up: false });
+  expect(seen.jumping).toEqual({ right: true, up: true });
+  expect(seen.stopped).toBe(true);
+  expect(seen.tap).toEqual(['action']);
 });

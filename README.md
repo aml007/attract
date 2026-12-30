@@ -8,7 +8,7 @@ Five original arcade games in the spirit of the eighties, on one yellow wall. Th
 
 | Game             | Genre               | Folder              | The twist                                                   |
 | ---------------- | ------------------- | ------------------- | ----------------------------------------------------------- |
-| Farolero         | Maze                | `games/lamplighter` | Walk around a whole block to light it and dazzle moths      |
+| Candil           | Maze                | `games/lamplighter` | Walk around a whole block to light it and dazzle moths      |
 | Último tranvía   | Maze                | `games/last-tram`   | A cab at each end, and every passenger makes you longer     |
 | Campanario       | Climbing platformer | `games/belfry`      | Every hazard keeps time with the clock                      |
 | Verbena          | Formation shooter   | `games/fireworks`   | Every cloud bursts into fireworks and lights its neighbours |
@@ -27,7 +27,7 @@ index.html            Landing page
 assets/               Styles, landing script, images and self-hosted fonts
 shared/
   stage.js            Canvas and fixed-step loop
-  input.js            Keyboard, buttons, swipes and dragging
+  input.js            Keyboard, swipes and dragging
   touch.js            Touch area under the screen
   audio.js            Sound effects and two-voice music
   draw.js             Drawing helpers and effects

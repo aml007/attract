@@ -416,6 +416,8 @@ function createGame({ sfx, view = TALL, level = 1 }) {
   let facing = 1;
   let jumped = new Set();
   let buffered = 0;
+  let spent = false;
+  let springy = false;
   let lastStrike = 0;
 
   const spawn = () => ({ x: 180, y: FLOOR_Y[0], vx: 0, vy: 0, ground: true, ladder: null, coyote: 0 });
@@ -496,6 +498,15 @@ function createGame({ sfx, view = TALL, level = 1 }) {
     return floor >= 0 && tower.floors[floor].some(([from, to]) => x > from - 4 && x < to + 4);
   };
 
+  const ladderFor = (who, up) =>
+    tower.ladders.find(
+      ([x, floor]) =>
+        Math.abs(who.x - x) < 14 &&
+        (up
+          ? who.y > FLOOR_Y[floor + 1] + 3 && who.y <= FLOOR_Y[floor] + 1
+          : who.ground && Math.abs(who.y - FLOOR_Y[floor + 1]) < 1),
+    );
+
   /** Moves a body one step. The computer player uses it too, to look ahead. */
   function move(who, pad, dt) {
     if (who.ladder) {
@@ -514,13 +525,7 @@ function createGame({ sfx, view = TALL, level = 1 }) {
     who.x = clamp(who.x + who.vx * dt, LEFT + 6, RIGHT - 6);
     who.coyote = who.ground ? 0.09 : who.coyote - dt;
     if (pad.up || pad.down) {
-      const ladder = tower.ladders.find(
-        ([x, floor]) =>
-          Math.abs(who.x - x) < 10 &&
-          (pad.up
-            ? who.y > FLOOR_Y[floor + 1] + 3 && who.y <= FLOOR_Y[floor] + 1
-            : who.ground && Math.abs(who.y - FLOOR_Y[floor + 1]) < 1),
-      );
+      const ladder = ladderFor(who, pad.up);
       if (ladder) {
         Object.assign(who, { ladder, x: ladder[0], vx: 0, vy: 0, ground: false });
         return;
@@ -580,13 +585,20 @@ function createGame({ sfx, view = TALL, level = 1 }) {
     clock += dt;
     buffered = input.taps.includes('action') ? 0.12 : buffered - dt;
     const wasGround = body.ground;
-    move(body, { ...input.held, jump: buffered > 0 }, dt);
+    // Up climbs when there is a ladder at hand and jumps everywhere else
+    if (input.taps.includes('up') && !body.ladder && !ladderFor(body, true)) {
+      buffered = 0.12;
+      spent = true;
+    }
+    spent &&= Boolean(input.held.up);
+    move(body, { ...input.held, up: input.held.up && !spent, jump: buffered > 0 }, dt);
     // Letting go early makes a shorter jump
-    if (body.vy < -110 && !body.ground && !input.held.action) {
+    if (springy && body.vy < -110 && !body.ground && !input.held.action) {
       body.vy = -110;
     }
     if (body.leapt) {
       body.leapt = false;
+      springy = Boolean(input.held.action);
       buffered = 0;
       sfx('jump');
     }

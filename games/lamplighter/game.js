@@ -460,7 +460,7 @@ function createGame({ sfx, view = TALL, level = 1 }) {
 
 export default {
   slug: 'lamplighter',
-  title: 'Farolero',
+  title: 'Candil',
   wide: { w: 480, h: 360 },
   swipe: true,
   song: songs,

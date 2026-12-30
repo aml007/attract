@@ -1,7 +1,8 @@
 import { createMusic, isMuted, play, setMuted, unlockAudio } from './audio.js';
 import { createDemo } from './attract.js';
-import { bindButton, bindDrag, bindKeyboard, bindSwipe, createInput } from './input.js';
-import { bindZone } from './touch.js';
+import { bindDrag, bindKeyboard, bindSwipe, createInput } from './input.js';
+import { bindRunner, bindZone } from './touch.js';
+import { disc, text } from './draw.js';
 import { bestScore, formatScore, saveScore } from './scores.js';
 import { TALL, createLoop, createStage } from './stage.js';
 
@@ -20,6 +21,8 @@ const music = createMusic(definition.song);
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let state = 'demo';
+let hold = 0;
+let clearAt = 0;
 let game = null;
 const demo = createDemo(definition, 8, view);
 const shown = {};
@@ -55,6 +58,7 @@ function setState(next) {
   }
 }
 
+const NOTICE = 5000;
 const FIRST_BONUS = 10000;
 const NEXT_BONUS = 20000;
 let bonusAt = FIRST_BONUS;
@@ -75,11 +79,24 @@ function rewardLife() {
   }
 }
 
+/** Counts down before the action. After entering full screen it waits until the browser's own notice is gone. */
+function getReady(seconds) {
+  hold = Math.max(seconds, (clearAt - performance.now()) / 1000);
+}
+
+function drawCount(ctx) {
+  ctx.save();
+  disc(ctx, view.w / 2, view.h / 2, 44, 'rgba(23,19,43,.82)');
+  text(ctx, String(Math.ceil(hold)), view.w / 2, view.h / 2, 44, '#fff');
+  ctx.restore();
+}
+
 function start(level = 1) {
   unlockAudio();
   play('start');
   game = definition.createGame({ sfx, view, level });
   bonusAt = FIRST_BONUS;
+  getReady(0);
   input.reset();
   music.rewind();
   setState('playing');
@@ -88,6 +105,7 @@ function start(level = 1) {
 
 function resume() {
   unlockAudio();
+  getReady(2);
   input.reset();
   setState('playing');
   canvas.focus({ preventScroll: true });
@@ -120,7 +138,9 @@ function finish() {
 
 const loop = createLoop(
   (dt) => {
-    if (state === 'playing') {
+    if (state === 'playing' && hold > 0) {
+      hold -= dt;
+    } else if (state === 'playing') {
       game.update(dt, input);
       rewardLife();
       if (game.over && (ending += dt) > 1.1) {
@@ -137,6 +157,9 @@ const loop = createLoop(
   () => {
     stage.resize();
     stage.render((ctx) => (state === 'demo' ? demo : game).draw(ctx));
+    if (state === 'playing' && hold > 0) {
+      stage.render(drawCount);
+    }
     if (state !== 'demo') {
       refresh();
     }
@@ -179,10 +202,11 @@ addEventListener('keydown', (event) => {
 });
 
 if ($('zone')) {
-  bindZone($('zone'), input, $('zone').dataset.mode);
-}
-if ($('jump')) {
-  bindButton($('jump'), input, 'action');
+  if ($('zone').dataset.mode === 'run') {
+    bindRunner($('zone'), input);
+  } else {
+    bindZone($('zone'), input, $('zone').dataset.mode);
+  }
 }
 if (definition.swipe) {
   bindSwipe(canvas, input);
@@ -206,6 +230,12 @@ if (document.fullscreenEnabled) {
     change.catch(() => {});
   });
 }
+document.addEventListener('fullscreenchange', () => {
+  if (document.fullscreenElement) {
+    clearAt = performance.now() + NOTICE;
+  }
+  pause();
+});
 $('cabinet').addEventListener('contextmenu', (event) => event.preventDefault());
 
 document.addEventListener('visibilitychange', () => {

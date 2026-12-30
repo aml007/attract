@@ -14,6 +14,11 @@
     <meta name="theme-color" content="#ffd65c" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <link rel="icon" href="../../assets/images/icon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="../../manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="../../assets/images/icon-192.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Attract" />
     <link
       rel="preload"
       href="../../assets/fonts/dela-gothic-one-latin-400-normal.woff2"
@@ -22,8 +27,8 @@
       crossorigin
     />
     <link rel="stylesheet" href="../../assets/base.css" />
-    <link rel="stylesheet" href="../../assets/play.css?v=4" />
-    <script type="module" src="../../shared/play.js?v=4"></script>
+    <link rel="stylesheet" href="../../assets/play.css?v=5" />
+    <script type="module" src="../../shared/play.js?v=5"></script>
   </head>
   <body data-game="belfry" data-state="demo">
     <header class="bar">
@@ -57,8 +62,8 @@
           <li>Salta los ratones para sumar puntos.</li>
           <li>Una guía que parpadea avisa de un engranaje.</li>
           <li>
-            <kbd>←</kbd> <kbd>→</kbd> para correr, <kbd>↑</kbd> <kbd>↓</kbd> en las escaleras, <kbd>Espacio</kbd> para
-            saltar.
+            <kbd>←</kbd> <kbd>→</kbd> para correr, <kbd>↑</kbd> <kbd>↓</kbd> en las escaleras, <kbd>Espacio</kbd> o
+            <kbd>↑</kbd> para saltar.
           </li>
           <li><kbd>P</kbd> pausa, <kbd>M</kbd> sonido</li>
         </ul>
@@ -100,7 +105,8 @@
             <p id="overlay-text">
               Reúne tres pesas y toca la campana antes de medianoche.
               <span class="hint-touch"
-                >Desliza en la zona oscura y mantén el dedo para moverte. El botón rojo salta.</span
+                >Con un solo dedo: desliza y mantén para correr, súbelo rápido para saltar o trepar por una escalera. Un
+                toque también salta.</span
               >
             </p>
             <button class="button" id="start" type="button">Jugar</button>
@@ -109,16 +115,16 @@
           </div>
         </div>
         <div class="touch">
-          <button class="jump" id="jump" type="button" tabindex="-1">Salta</button>
-          <div class="zone" id="zone" data-mode="hold" aria-hidden="true">
-            <i class="u"></i><i class="d"></i><i class="l"></i><i class="r"></i><span>Desliza y mantén</span>
+          <div class="zone" id="zone" data-mode="run" aria-hidden="true">
+            <i class="u"></i><i class="d"></i><i class="l"></i><i class="r"></i
+            ><span>Toca o sube el dedo para saltar</span>
           </div>
         </div>
       </section>
       <nav class="side others" aria-label="Otras máquinas">
         <h2>Otras máquinas</h2>
         <ul>
-          <li><a href="../lamplighter/index.html">Farolero</a></li>
+          <li><a href="../lamplighter/index.html">Candil</a></li>
           <li><a href="../last-tram/index.html">Último tranvía</a></li>
           <li><a href="../fireworks/index.html">Verbena</a></li>
           <li><a href="../carry-on/index.html">Equipaje de mano</a></li>

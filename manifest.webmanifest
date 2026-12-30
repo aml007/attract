@@ -1,0 +1,15 @@
+{
+  "name": "Attract",
+  "short_name": "Attract",
+  "description": "Cinco juegos arcade originales con el espíritu de los ochenta.",
+  "lang": "es",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#f9c623",
+  "theme_color": "#f9c623",
+  "icons": [
+    { "src": "assets/images/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/images/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

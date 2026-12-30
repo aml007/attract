@@ -2,10 +2,10 @@
 <html lang="es">
   <head>
     <meta charset="utf-8" />
-    <title>Farolero | Attract</title>
+    <title>Candil | Attract</title>
     <meta name="description" content="Enciende la ciudad calle a calle. Juego original de Attract." />
     <meta name="author" content="Alberto M.L." />
-    <meta property="og:title" content="Farolero | Attract" />
+    <meta property="og:title" content="Candil | Attract" />
     <meta property="og:description" content="Enciende la ciudad calle a calle. Juego original de Attract." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://aml007.github.io/attract/games/lamplighter/" />
@@ -14,6 +14,11 @@
     <meta name="theme-color" content="#ffc857" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <link rel="icon" href="../../assets/images/icon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="../../manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="../../assets/images/icon-192.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Attract" />
     <link
       rel="preload"
       href="../../assets/fonts/dela-gothic-one-latin-400-normal.woff2"
@@ -22,8 +27,8 @@
       crossorigin
     />
     <link rel="stylesheet" href="../../assets/base.css" />
-    <link rel="stylesheet" href="../../assets/play.css?v=4" />
-    <script type="module" src="../../shared/play.js?v=4"></script>
+    <link rel="stylesheet" href="../../assets/play.css?v=5" />
+    <script type="module" src="../../shared/play.js?v=5"></script>
   </head>
   <body data-game="lamplighter" data-state="demo">
     <header class="bar">
@@ -31,7 +36,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7" /></svg>
       </a>
       <span class="spacer"></span>
-      <h1>Farolero</h1>
+      <h1>Candil</h1>
       <button class="icon-button" id="pause" type="button" aria-pressed="false" aria-label="Pausar" disabled>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path class="bars" d="M9 6v12M15 6v12" />
@@ -88,10 +93,10 @@
             height="480"
             tabindex="-1"
             role="img"
-            aria-label="Pantalla de Farolero"
+            aria-label="Pantalla de Candil"
           ></canvas>
           <div class="overlay" id="overlay">
-            <h2 id="overlay-title">Farolero</h2>
+            <h2 id="overlay-title">Candil</h2>
             <p id="overlay-text">
               Enciende todas las calles y esquiva las polillas.
               <span class="hint-touch">Desliza el dedo en la zona oscura para girar. No hace falta mantenerlo.</span>

@@ -81,33 +81,68 @@ function drawCloud(ctx, cloud, x, y, time, scale = 1) {
   ctx.restore();
 }
 
-function drawLauncher(ctx, x, y, tilt, loaded, time) {
+/** The girl from the village band of rocketeers. Origin at her waist, feet at y = 17. */
+function drawRocketeer(ctx, x, y, { run = 0, loaded = false, cheer = 0, time = 0 } = {}) {
+  const moving = Math.min(1, Math.abs(run));
+  const facing = run < -0.05 ? -1 : 1;
+  const stride = Math.sin(time * 18) * 6 * moving;
+  const bounce = Math.abs(Math.cos(time * 18)) * 2 * moving;
   ctx.save();
   ctx.translate(x, y);
-  // Tube, cart and the girl who lights the fuse
-  ctx.save();
-  ctx.rotate(tilt);
-  for (const offset of loaded ? [-7, 7, 0] : [0]) {
-    box(ctx, offset - 4.5, -18, 9, 24, 2, '#e4422e');
-    box(ctx, offset - 4.5, -18, 3, 24, 2, '#ff8370');
-    box(ctx, offset - 5.5, -20, 11, 4, 2, '#ffd262');
+  ctx.fillStyle = 'rgba(20,8,40,.4)';
+  ctx.beginPath();
+  ctx.ellipse(0, 18, 13, 3, 0, 0, TAU);
+  ctx.fill();
+  ctx.scale(facing, 1);
+  ctx.translate(0, -bounce);
+  // Basket on her back, full of rockets
+  for (let i = 0; i < 3; i++) {
+    const rx = -16 + i * 4.5;
+    line(ctx, [rx + 1, -2, rx - 1, -17 - i * 1.5], '#fff1c4', 1.4);
+    box(ctx, rx - 3.2, -19 - i * 1.5, 4.6, 8, 1, ['#74dcc6', '#ffd262', '#ff8fb8'][i]);
+    shape(ctx, [rx - 3.8, -19 - i * 1.5, rx + 2, -19 - i * 1.5, rx - 0.9, -23.5 - i * 1.5], '#fff');
   }
-  ctx.restore();
-  box(ctx, -15, 2, 30, 9, 3, '#2f8f8a');
-  box(ctx, -15, 2, 30, 3.5, 2, '#74dcc6');
-  for (const wheel of [-9, 9]) {
-    disc(ctx, wheel, 13, 5, INK);
-    disc(ctx, wheel, 13, 2, '#ffd262');
+  shape(ctx, [-18, -6, -4, -6, -5, 7, -16, 7], '#c98a4b');
+  line(ctx, [-17, -2, -4.5, -2], '#8f5a2a', 1.4);
+  line(ctx, [-16.5, 2.5, -5, 2.5], '#8f5a2a', 1.4);
+  // Legs and espadrilles
+  for (const [hip, swing] of [
+    [-3, stride],
+    [3, -stride],
+  ]) {
+    line(ctx, [hip, 8, hip + swing, 15], '#a8663f', 3.4);
+    line(ctx, [hip + swing - 1, 16, hip + swing + 3, 16], '#fff', 3.4);
   }
-  line(ctx, [15, 5, 19, 3], INK, 2);
-  shape(ctx, [18, 0, 26, 0, 28, 13, 16, 13], '#ff8fb8');
-  line(ctx, [20, 13, 20, 18], INK, 2.4);
-  line(ctx, [24, 13, 24, 18], INK, 2.4);
-  disc(ctx, 22, -5, 5, '#a8663f');
-  disc(ctx, 22, -8, 4.6, INK);
-  disc(ctx, 27, -9, 2.4, INK);
-  disc(ctx, 20, -4.6, 0.9, INK);
-  disc(ctx, 16, 1 + Math.sin(time * 9), 1.8, '#fff1c4');
+  // Dress with a flounce
+  shape(ctx, [-5, -9, 5, -9, 10, 9, -10, 9], '#12a182');
+  shape(ctx, [-9, 4, 9, 4, 11.5, 10, -11.5, 10], '#ffd262');
+  line(ctx, [-6.6, -1, 6.6, -1], '#e4422e', 3);
+  // Head, bun and flower
+  disc(ctx, -5, -23, 4, INK);
+  disc(ctx, 0, -17.5, 8.6, INK);
+  disc(ctx, 1.4, -15.6, 7.4, '#a8663f');
+  shape(ctx, [-7, -17, 8, -21, 8.4, -18, 0, -18.5], INK);
+  disc(ctx, -5.4, -19.5, 2.8, '#ff8fb8');
+  disc(ctx, -5.4, -19.5, 1.1, '#ffd262');
+  disc(ctx, 1.6, -15, 1.2, INK);
+  disc(ctx, 6.2, -15, 1.2, INK);
+  line(ctx, [2.4, -11.4, 4.2, -10.4, 6, -11.4], INK, 1.3);
+  // Near arm forward, other arm up with the rocket about to go
+  line(ctx, [-4, -6, -8, 1 + stride * 0.3], '#a8663f', 3.2);
+  const reach = -24 - cheer * 5;
+  line(ctx, [5, -6, 12, -13, 12, reach + 6], '#a8663f', 3.4);
+  for (const lean of loaded ? [-0.5, 0.5, 0] : [0]) {
+    ctx.save();
+    ctx.translate(12, reach + 4);
+    ctx.rotate(lean);
+    line(ctx, [0, 4, 0, -6], '#fff1c4', 1.6);
+    box(ctx, -3, -14, 6, 9, 1.5, '#e4422e');
+    shape(ctx, [-4, -14, 4, -14, 0, -20], '#ffd262');
+    ctx.restore();
+  }
+  disc(ctx, 12, reach + 5, 2.4, '#a8663f');
+  const glint = 2 + Math.sin(time * 30) * 1.2;
+  disc(ctx, 12, reach + 10, glint, '#fff1c4');
   ctx.restore();
 }
 
@@ -169,7 +204,8 @@ function createGame({ sfx, view = TALL, level = 1 }) {
   let prize;
   let lantern;
   let x = width / 2;
-  let tilt = 0;
+  let run = 0;
+  let cheer = 0;
   let time = 0;
   let clock = 0;
   let pause = 0;
@@ -413,7 +449,8 @@ function createGame({ sfx, view = TALL, level = 1 }) {
     const before = x;
     x += ((input.held.right ? 1 : 0) - (input.held.left ? 1 : 0)) * 240 * dt + input.drag;
     x = clamp(x, 16, width - 16);
-    tilt = lerp(tilt, clamp((x - before) * 0.07, -0.3, 0.3), 0.2);
+    run = lerp(run, clamp((x - before) * 0.6, -1, 1), 0.25);
+    cheer = Math.max(0, cheer - dt * 7);
     if (pause > 0) {
       pause -= dt;
       if (pause <= 0 && clouds.length === 0) {
@@ -430,8 +467,9 @@ function createGame({ sfx, view = TALL, level = 1 }) {
     if (firing && reload <= 0 && rockets.length < (triple ? 12 : 4)) {
       reload = 0.22;
       for (const spread of triple ? [-70, 0, 70] : [0]) {
-        rockets.push({ x, y: ground() - 20, vx: spread });
+        rockets.push({ x: x + (run < -0.05 ? -12 : 12), y: ground() - 34, vx: spread });
       }
+      cheer = 1;
       sfx('shot');
     }
     rockets = rockets.filter((rocket) => {
@@ -595,7 +633,7 @@ function createGame({ sfx, view = TALL, level = 1 }) {
       line(ctx, [prize.x - 9, prize.y - 9, prize.x, prize.y - 14, prize.x + 9, prize.y - 9], '#fff1c4', 1.6);
     }
     if (!game.over && !(safe > 0 && Math.sin(time * 28) > 0.3)) {
-      drawLauncher(ctx, x, ground(), tilt, triple > 0, time);
+      drawRocketeer(ctx, x, ground(), { run, loaded: triple > 0, cheer, time });
     }
     fx.draw(ctx);
     if (pause > 0 && clouds.length) {
@@ -625,7 +663,8 @@ function createGame({ sfx, view = TALL, level = 1 }) {
     const prey = clouds
       .filter((c) => c.y > 0)
       .sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x) - (a.y - b.y) * 0.2)[0];
-    const lead = prize ?? prey;
+    // Aim with the hand that holds the rocket
+    const lead = prize ?? (prey && { x: prey.x - (run < -0.05 ? -12 : 12) });
     let best = x;
     let value = Infinity;
     for (let spot = 20; spot <= width - 20; spot += 10) {
@@ -652,12 +691,12 @@ export default {
   createGame,
   portrait(ctx, time) {
     const beat = (time * 0.5) % 1;
-    drawBloom(ctx, { x: 10, y: -15, colour: 'y', size: 15, total: 1, life: 1 - beat, spin: 0.2 });
-    drawCloud(ctx, { colour: 'p', phase: 0, lean: 0 }, -12, -9 + Math.sin(time * 2) * 1.5, time, 0.95);
+    drawBloom(ctx, { x: 14, y: -21, colour: 'y', size: 11, total: 1, life: 1 - beat, spin: 0.2 });
+    drawCloud(ctx, { colour: 'p', phase: 0, lean: 0 }, -15, -17 + Math.sin(time * 2) * 1.5, time, 0.85);
     ctx.save();
-    ctx.translate(-4, 14);
-    ctx.scale(0.8, 0.8);
-    drawLauncher(ctx, 0, 0, Math.sin(time) * 0.1, false, time);
+    ctx.translate(-1, 12);
+    ctx.scale(0.85, 0.85);
+    drawRocketeer(ctx, 0, 0, { run: 0.4, cheer: beat < 0.2 ? 1 : 0, time: time * 0.5 });
     ctx.restore();
   },
 };

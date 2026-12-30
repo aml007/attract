@@ -252,24 +252,6 @@ main {
   scale: 1.35;
 }
 
-.jump {
-  width: 104px;
-  height: 104px;
-  flex: none;
-  border: 0;
-  border-radius: 50%;
-  background: #e4422e;
-  box-shadow: 0 8px 0 #7d1a13;
-  color: #fff;
-  font: 400 1.05rem/1 var(--display);
-  touch-action: none;
-}
-
-.jump:active {
-  box-shadow: 0 2px 0 #7d1a13;
-  transform: translateY(6px);
-}
-
 .strip {
   display: flex;
   gap: 0.8rem;
@@ -424,14 +406,6 @@ main {
 
     .touch {
       display: contents;
-    }
-
-    .jump {
-      position: fixed;
-      bottom: 16px;
-      left: calc(var(--edge) + (var(--flank) - 96px) / 2);
-      width: 96px;
-      height: 96px;
     }
 
     .strip,

@@ -68,18 +68,6 @@ export function bindKeyboard(input, isActive) {
   addEventListener('blur', () => input.reset());
 }
 
-export function bindButton(button, input, name) {
-  button.addEventListener('pointerdown', (event) => {
-    event.preventDefault();
-    button.setPointerCapture(event.pointerId);
-    input.press(name);
-    navigator.vibrate?.(8);
-  });
-  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-    button.addEventListener(type, () => input.release(name));
-  }
-}
-
 export function bindSwipe(surface, input) {
   let start = null;
   surface.addEventListener('pointerdown', (event) => {
