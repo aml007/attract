@@ -111,11 +111,11 @@ body {
   --letters: #ffd65c;
 }
 
-[data-game='fireworks'] {
-  --backdrop: #5a2f7c;
+[data-game='counterform'] {
+  --backdrop: #eceeed;
   --body: #d43a27;
-  --trim: #ffd262;
-  --letters: #4a2057;
+  --trim: #eceeed;
+  --letters: #16161a;
 }
 
 [data-game='carry-on'] {
@@ -169,10 +169,11 @@ body {
   clip-path: polygon(0 100%, 0 45%, 50% 0, 100% 45%, 100% 100%);
 }
 
-[data-game='fireworks'] .marquee {
-  height: 27cqw;
-  padding-top: 5cqw;
-  clip-path: polygon(0 24%, 12.5% 0, 25% 24%, 37.5% 0, 50% 24%, 62.5% 0, 75% 24%, 87.5% 0, 100% 24%, 100% 100%, 0 100%);
+[data-game='counterform'] .marquee {
+  height: 30cqw;
+  padding-top: 9cqw;
+  clip-path: polygon(0 36%, 62% 36%, 62% 0, 100% 0, 100% 100%, 0 100%);
+  font-size: 10.6cqw;
 }
 
 [data-game='carry-on'] .marquee {
@@ -355,7 +356,7 @@ body {
   border-radius: 50% 50% 0 0;
 }
 
-.game[data-game='fireworks'] .picture {
+.game[data-game='counterform'] .picture {
   border-radius: 0;
 }
 

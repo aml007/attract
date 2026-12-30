@@ -41,7 +41,7 @@ for (const mode of ['steer', 'hop']) {
   });
 }
 
-for (const game of ['lamplighter', 'last-tram', 'belfry', 'fireworks', 'carry-on']) {
+for (const game of ['lamplighter', 'last-tram', 'belfry', 'counterform', 'carry-on']) {
   test(`${game}: the sideways layout is large and nothing overlaps the screen`, async ({ page }) => {
     await page.setViewportSize({ width: 740, height: 340 });
     await page.goto(`/games/${game}/index.html`);

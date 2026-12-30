@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const GAMES = ['lamplighter', 'last-tram', 'belfry', 'fireworks', 'carry-on'];
+const GAMES = ['lamplighter', 'last-tram', 'belfry', 'counterform', 'carry-on'];
 
 function collectErrors(page) {
   const errors = [];

@@ -32,9 +32,9 @@ body[data-game='belfry'] {
   --on: #2b1736;
 }
 
-body[data-game='fireworks'] {
+body[data-game='counterform'] {
   --body: #d43a27;
-  --trim: #ffd262;
+  --trim: #eceeed;
   --on: #fff;
 }
 
@@ -294,7 +294,7 @@ main {
     --pad: 172px;
   }
 
-  body[data-game='fireworks'] {
+  body[data-game='counterform'] {
     --pad: 104px;
   }
 
