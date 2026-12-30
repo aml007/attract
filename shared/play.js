@@ -3,21 +3,25 @@ import { createDemo } from './attract.js';
 import { bindButton, bindDrag, bindKeyboard, bindSwipe, createInput } from './input.js';
 import { bindZone } from './touch.js';
 import { bestScore, formatScore, saveScore } from './scores.js';
-import { WIDTH, createLoop, createStage } from './stage.js';
+import { TALL, createLoop, createStage } from './stage.js';
 
 const $ = (id) => document.getElementById(id);
 const slug = document.body.dataset.game;
 const { default: definition } = await import(`../games/${slug}/game.js`);
 
 const canvas = $('screen');
-const stage = createStage(canvas);
+const view = { ...TALL };
+const sideways = matchMedia('(hover: none) and (pointer: coarse) and (orientation: landscape) and (max-height: 560px)');
+const fitView = () => Object.assign(view, sideways.matches ? { ...definition.wide, wide: true } : TALL);
+fitView();
+const stage = createStage(canvas, view);
 const input = createInput();
 const music = createMusic(definition.song);
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let state = 'demo';
 let game = null;
-const demo = createDemo(definition);
+const demo = createDemo(definition, 8, view);
 const shown = {};
 
 function show(id, value) {
@@ -51,10 +55,31 @@ function setState(next) {
   }
 }
 
-function start() {
+const FIRST_BONUS = 10000;
+const NEXT_BONUS = 20000;
+let bonusAt = FIRST_BONUS;
+
+function sfx(name, value) {
+  play(name, value);
+  if (name === 'hurt') {
+    navigator.vibrate?.(60);
+  }
+}
+
+function rewardLife() {
+  if (game.score >= bonusAt && !game.over) {
+    bonusAt += NEXT_BONUS;
+    game.lives++;
+    play('chime', 6);
+    $('lives').animate?.([{ scale: 1 }, { scale: 2 }, { scale: 1 }], { duration: 700, easing: 'ease-out' });
+  }
+}
+
+function start(level = 1) {
   unlockAudio();
   play('start');
-  game = definition.createGame({ sfx: play });
+  game = definition.createGame({ sfx, view, level });
+  bonusAt = FIRST_BONUS;
   input.reset();
   music.rewind();
   setState('playing');
@@ -73,6 +98,7 @@ function pause() {
     $('overlay-title').textContent = 'En pausa';
     $('overlay-text').textContent = `Llevas ${formatScore(game.score)} puntos.`;
     $('start').textContent = 'Continuar';
+    $('restart').textContent = 'Empezar de nuevo';
     $('restart').hidden = false;
     setState('paused');
     $('start').focus({ preventScroll: true });
@@ -86,7 +112,8 @@ function finish() {
   $('overlay-title').textContent = record ? '¡Nuevo récord!' : 'Fin de la partida';
   $('overlay-text').textContent = `${formatScore(game.score)} puntos, nivel ${game.level}.`;
   $('start').textContent = 'Otra partida';
-  $('restart').hidden = true;
+  $('restart').textContent = `Seguir en el nivel ${game.level}`;
+  $('restart').hidden = game.level < 2;
   setState('over');
   $('start').focus({ preventScroll: true });
 }
@@ -95,6 +122,7 @@ const loop = createLoop(
   (dt) => {
     if (state === 'playing') {
       game.update(dt, input);
+      rewardLife();
       if (game.over && (ending += dt) > 1.1) {
         ending = 0;
         finish();
@@ -116,7 +144,7 @@ const loop = createLoop(
 );
 
 $('start').addEventListener('click', () => (state === 'paused' ? resume() : start()));
-$('restart').addEventListener('click', start);
+$('restart').addEventListener('click', () => start(state === 'over' ? game.level : 1));
 $('pause').addEventListener('click', () => (state === 'paused' ? resume() : pause()));
 
 function paintSound() {
@@ -160,9 +188,23 @@ if (definition.swipe) {
   bindSwipe(canvas, input);
 }
 if (definition.controls === 'drag') {
-  const ratio = () => (WIDTH / canvas.clientWidth) * 1.25;
+  const ratio = () => (view.w / canvas.clientWidth) * 1.25;
   bindDrag(canvas, input, ratio);
   bindDrag($('strip'), input, ratio);
+}
+sideways.addEventListener('change', () => {
+  pause();
+  fitView();
+});
+
+if (document.fullscreenEnabled) {
+  $('full').hidden = false;
+  $('full').addEventListener('click', () => {
+    const change = document.fullscreenElement
+      ? document.exitFullscreen()
+      : document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+    change.catch(() => {});
+  });
 }
 $('cabinet').addEventListener('contextmenu', (event) => event.preventDefault());
 

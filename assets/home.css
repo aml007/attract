@@ -91,30 +91,35 @@ body {
 }
 
 [data-game='lamplighter'] {
+  --backdrop: #10143a;
   --body: #2746d6;
   --trim: #ffc857;
   --letters: #17132b;
 }
 
 [data-game='last-tram'] {
+  --backdrop: #c9ead2;
   --body: #0b7a57;
   --trim: #ffd9e4;
   --letters: #b4261a;
 }
 
 [data-game='belfry'] {
+  --backdrop: #5d3570;
   --body: #ee8fb4;
   --trim: #3a1d49;
   --letters: #ffd65c;
 }
 
-[data-game='paper-flock'] {
+[data-game='fireworks'] {
+  --backdrop: #5a2f7c;
   --body: #d43a27;
-  --trim: #eef4fb;
-  --letters: #23308f;
+  --trim: #ffd262;
+  --letters: #4a2057;
 }
 
 [data-game='carry-on'] {
+  --backdrop: #9fe0d5;
   --body: #4a2672;
   --trim: #9fe0d5;
   --letters: #142f36;
@@ -164,7 +169,7 @@ body {
   clip-path: polygon(0 100%, 0 45%, 50% 0, 100% 45%, 100% 100%);
 }
 
-[data-game='paper-flock'] .marquee {
+[data-game='fireworks'] .marquee {
   height: 27cqw;
   padding-top: 5cqw;
   clip-path: polygon(0 24%, 12.5% 0, 25% 24%, 37.5% 0, 50% 24%, 62.5% 0, 75% 24%, 87.5% 0, 100% 24%, 100% 100%, 0 100%);
@@ -270,15 +275,15 @@ body {
   background: var(--art) center / cover;
 }
 
-.speaker {
+.badge {
   position: absolute;
-  top: 10cqw;
+  top: 4cqw;
   left: 50%;
-  width: 40cqw;
-  height: 28cqw;
-  border: 2.5cqw solid var(--ink);
-  border-radius: 3cqw;
-  background: radial-gradient(circle, #6d6788 0 1.1cqw, transparent 1.25cqw) center / 5cqw 5cqw var(--ink);
+  width: 42cqw;
+  height: 42cqw;
+  border: 2.2cqw solid var(--ink);
+  border-radius: 50%;
+  background: var(--backdrop);
   translate: -50% 0;
 }
 
@@ -343,14 +348,14 @@ body {
   place-items: center;
   overflow: hidden;
   border-radius: 50%;
-  background: var(--trim);
+  background: var(--backdrop);
 }
 
 .game[data-game='belfry'] .picture {
   border-radius: 50% 50% 0 0;
 }
 
-.game[data-game='paper-flock'] .picture {
+.game[data-game='fireworks'] .picture {
   border-radius: 0;
 }
 
@@ -369,7 +374,7 @@ body {
 
 .picture canvas {
   width: 100%;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 1;
 }
 
 .manual {

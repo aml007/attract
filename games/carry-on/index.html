@@ -22,8 +22,8 @@
       crossorigin
     />
     <link rel="stylesheet" href="../../assets/base.css" />
-    <link rel="stylesheet" href="../../assets/play.css?v=3" />
-    <script type="module" src="../../shared/play.js?v=3"></script>
+    <link rel="stylesheet" href="../../assets/play.css?v=4" />
+    <script type="module" src="../../shared/play.js?v=4"></script>
   </head>
   <body data-game="carry-on" data-state="demo">
     <header class="bar">
@@ -45,6 +45,9 @@
           <path class="off" d="m16 9.5 5 5m0-5-5 5" />
         </svg>
       </button>
+      <button class="icon-button" id="full" type="button" aria-label="Pantalla completa" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5" /></svg>
+      </button>
     </header>
     <main>
       <section class="side" aria-label="Cómo se juega">
@@ -52,6 +55,7 @@
         <ul>
           <li>Llega a la puerta iluminada antes de que cierre.</li>
           <li>Sobre el foso, pisa solo bandejas.</li>
+          <li>Cuatro sellos dan una vida extra.</li>
           <li>Cinco vuelos completan la terminal.</li>
           <li><kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd> para saltar.</li>
           <li><kbd>P</kbd> pausa, <kbd>M</kbd> sonido</li>
@@ -93,7 +97,7 @@
             <h2 id="overlay-title">Equipaje de mano</h2>
             <p id="overlay-text">
               Cruza hasta la puerta iluminada. Luego, vuelve.
-              <span class="hint-touch">Desliza el dedo bajo la pantalla: cada gesto es un salto.</span>
+              <span class="hint-touch">Desliza el dedo en la zona oscura: cada gesto es un salto.</span>
             </p>
             <button class="button" id="start" type="button">Jugar</button>
             <button class="button plain" id="restart" type="button" hidden>Empezar de nuevo</button>
@@ -112,7 +116,7 @@
           <li><a href="../lamplighter/index.html">Farolero</a></li>
           <li><a href="../last-tram/index.html">Último tranvía</a></li>
           <li><a href="../belfry/index.html">Campanario</a></li>
-          <li><a href="../paper-flock/index.html">Pajaritas</a></li>
+          <li><a href="../fireworks/index.html">Verbena</a></li>
         </ul>
       </nav>
     </main>

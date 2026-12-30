@@ -2,16 +2,22 @@
 <html lang="es">
   <head>
     <meta charset="utf-8" />
-    <title>Pajaritas | Attract</title>
-    <meta name="description" content="Una pluma contra una bandada de papel. Juego original de Attract." />
+    <title>Verbena | Attract</title>
+    <meta
+      name="description"
+      content="Fuegos artificiales contra las nubes que quieren aguar la fiesta. Juego original de Attract."
+    />
     <meta name="author" content="Alberto M.L." />
-    <meta property="og:title" content="Pajaritas | Attract" />
-    <meta property="og:description" content="Una pluma contra una bandada de papel. Juego original de Attract." />
+    <meta property="og:title" content="Verbena | Attract" />
+    <meta
+      property="og:description"
+      content="Fuegos artificiales contra las nubes que quieren aguar la fiesta. Juego original de Attract."
+    />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://aml007.github.io/attract/games/paper-flock/" />
+    <meta property="og:url" content="https://aml007.github.io/attract/games/fireworks/" />
     <meta property="og:image" content="https://aml007.github.io/attract/assets/images/social.png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#eef4fb" />
+    <meta name="theme-color" content="#ffd262" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <link rel="icon" href="../../assets/images/icon.svg" type="image/svg+xml" />
     <link
@@ -22,16 +28,16 @@
       crossorigin
     />
     <link rel="stylesheet" href="../../assets/base.css" />
-    <link rel="stylesheet" href="../../assets/play.css?v=3" />
-    <script type="module" src="../../shared/play.js?v=3"></script>
+    <link rel="stylesheet" href="../../assets/play.css?v=4" />
+    <script type="module" src="../../shared/play.js?v=4"></script>
   </head>
-  <body data-game="paper-flock" data-state="demo">
+  <body data-game="fireworks" data-state="demo">
     <header class="bar">
       <a class="icon-button" href="../../index.html" aria-label="Volver a las máquinas">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7" /></svg>
       </a>
       <span class="spacer"></span>
-      <h1>Pajaritas</h1>
+      <h1>Verbena</h1>
       <button class="icon-button" id="pause" type="button" aria-pressed="false" aria-label="Pausar" disabled>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path class="bars" d="M9 6v12M15 6v12" />
@@ -45,15 +51,19 @@
           <path class="off" d="m16 9.5 5 5m0-5-5 5" />
         </svg>
       </button>
+      <button class="icon-button" id="full" type="button" aria-label="Pantalla completa" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5" /></svg>
+      </button>
     </header>
     <main>
       <section class="side" aria-label="Cómo se juega">
         <h2>Cómo se juega</h2>
         <ul>
-          <li>Apunta a los grupos del mismo color.</li>
-          <li>Una cadena de cuatro suelta un cartucho.</li>
-          <li>Las que bajan en picado valen el doble.</li>
-          <li><kbd>←</kbd> <kbd>→</kbd> para moverte, <kbd>Espacio</kbd> para disparar.</li>
+          <li>Apunta a los grupos de nubes del mismo color.</li>
+          <li>Una traca de cuatro suelta el triple cohete.</li>
+          <li>El farolillo que cruza el cielo enciende todo lo que tiene cerca.</li>
+          <li>Que no te mojen la mecha.</li>
+          <li><kbd>←</kbd> <kbd>→</kbd> para moverte, <kbd>Espacio</kbd> para lanzar.</li>
           <li><kbd>P</kbd> pausa, <kbd>M</kbd> sonido</li>
         </ul>
       </section>
@@ -84,13 +94,13 @@
             height="480"
             tabindex="-1"
             role="img"
-            aria-label="Pantalla de Pajaritas"
+            aria-label="Pantalla de Verbena"
           ></canvas>
           <div class="overlay" id="overlay">
-            <h2 id="overlay-title">Pajaritas</h2>
+            <h2 id="overlay-title">Verbena</h2>
             <p id="overlay-text">
-              Dispara tinta y encadena papeles del mismo color.
-              <span class="hint-touch">Arrastra el dedo: la pluma dispara sola.</span>
+              Lanza cohetes y encadena nubes del mismo color.
+              <span class="hint-touch">Desliza el dedo en la zona oscura: los cohetes salen solos.</span>
             </p>
             <button class="button" id="start" type="button">Jugar</button>
             <button class="button plain" id="restart" type="button" hidden>Empezar de nuevo</button>
@@ -99,7 +109,7 @@
         </div>
         <div class="touch">
           <div class="strip" id="strip" aria-hidden="true">
-            <i class="l"></i><span>Desliza para mover y disparar</span><i class="r"></i>
+            <i class="l"></i><span>Desliza para mover y lanzar</span><i class="r"></i>
           </div>
         </div>
       </section>

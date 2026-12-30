@@ -1,6 +1,7 @@
 import { Effects, TAU, box, disc, line, pickFrom, shape, text } from '../../shared/draw.js';
 import { OPPOSITE, VECTORS } from '../../shared/input.js';
-import { StreetGrid, Walker } from '../../shared/street-grid.js';
+import { TALL } from '../../shared/stage.js';
+import { StreetGrid, Walker, swapAxes } from '../../shared/street-grid.js';
 
 const TILE = 24;
 const MAPS = [
@@ -105,9 +106,24 @@ function drawMoth(ctx, moth, x, y, time) {
   ctx.restore();
 }
 
-function createGame({ sfx }) {
-  const fx = new Effects();
-  const game = { score: 0, lives: 3, level: 1, over: false };
+function drawOil(ctx, x, y, time) {
+  const bob = Math.sin(time * 5) * 1.5;
+  disc(ctx, x, y + bob, 11, 'rgba(120,255,190,.25)');
+  box(ctx, x - 5, y - 4 + bob, 10, 12, 3, '#3fce8d');
+  box(ctx, x - 5, y - 4 + bob, 4, 12, 3, '#a5f5cb');
+  box(ctx, x - 2, y - 10 + bob, 4, 7, 1, '#3fce8d');
+  box(ctx, x - 3, y - 11 + bob, 6, 3, 1, '#c78b4a');
+}
+
+function createGame({ sfx, view = TALL, level = 1 }) {
+  const fx = new Effects(view);
+  const game = { score: 0, lives: 3, level, over: false };
+  const turn = (dir) => (view.wide ? swapAxes(dir) : dir);
+  /** Middle of a tile, in drawing units. */
+  const at = (x, y) => (view.wide ? [(y + 0.5) * TILE, (x + 0.5) * TILE] : [(x + 0.5) * TILE, (y + 0.5) * TILE]);
+  let oil = null;
+  let nextOil = 9;
+  let boost = 0;
   let grid;
   let lit;
   let done;
@@ -140,6 +156,9 @@ function createGame({ sfx }) {
       return Object.assign(moth, { kind, phase: i * 1.7, dazed: 0, away: i * 1.3 });
     });
     pause = 0.9;
+    boost = 0;
+    oil = null;
+    nextOil = 9;
   }
 
   function load() {
@@ -168,8 +187,9 @@ function createGame({ sfx }) {
   }
 
   function flash(block, step) {
-    const x = (block.x + block.w / 2) * TILE;
-    const y = (block.y + block.h / 2) * TILE;
+    const cx = block.x + block.w / 2 - 0.5;
+    const cy = block.y + block.h / 2 - 0.5;
+    const [x, y] = at(cx, cy);
     const points = block.w * block.h * 20 * step;
     game.score += points;
     fx.label(`${points}`, x, y, '#ffe28c');
@@ -178,7 +198,7 @@ function createGame({ sfx }) {
     catches = 0;
     const reach = Math.max(block.w, block.h) / 2 + 5;
     for (const moth of moths) {
-      if (Math.hypot(moth.px + 0.5 - x / TILE, moth.py + 0.5 - y / TILE) < reach) {
+      if (Math.hypot(moth.px - cx, moth.py - cy) < reach) {
         if (!moth.dazed) {
           moth.turnBack();
         }
@@ -192,7 +212,7 @@ function createGame({ sfx }) {
       const tile = grid.index(moth.x, moth.y);
       const enclosed = grid.blocks.some((block) => done.has(block.id) && block.edge.includes(tile));
       if (!enclosed && lit.delete(tile)) {
-        fx.burst((moth.x + 0.5) * TILE, (moth.y + 0.5) * TILE, '#b8a6ff', 4, 40);
+        fx.burst(...at(moth.x, moth.y), '#b8a6ff', 4, 40);
       }
     }
     const back = moth.dir && OPPOSITE[moth.dir];
@@ -207,11 +227,38 @@ function createGame({ sfx }) {
     return exits.sort((a, b) => gap(a) - gap(b))[0];
   }
 
+  /** Now and then a bottle of oil turns up: the lamplighter walks faster for a while. */
+  function supply(dt) {
+    if (oil) {
+      oil.life -= dt;
+      if (Math.hypot(oil.x - player.px, oil.y - player.py) < 0.6) {
+        boost = 6;
+        game.score += 150;
+        fx.label('¡Aceite!', ...at(oil.x, oil.y), '#a5f5cb');
+        fx.burst(...at(oil.x, oil.y), '#3fce8d', 14);
+        sfx('chime', 3);
+        oil = null;
+      } else if (oil.life <= 0) {
+        oil = null;
+      }
+      return;
+    }
+    nextOil -= dt;
+    if (nextOil <= 0) {
+      nextOil = 14;
+      const far = grid.streets
+        .map((i) => grid.cell(i))
+        .filter(([x, y]) => Math.hypot(x - player.px, y - player.py) > 5);
+      const [x, y] = pickFrom(far);
+      oil = { x, y, life: 8 };
+    }
+  }
+
   function lose() {
     game.lives--;
     sfx('hurt');
     fx.shake = 9;
-    fx.burst((player.px + 0.5) * TILE, (player.py + 0.5) * TILE, '#e4422e', 24, 130);
+    fx.burst(...at(player.px, player.py), '#e4422e', 24, 130);
     if (game.lives <= 0) {
       game.over = true;
     } else {
@@ -234,21 +281,24 @@ function createGame({ sfx }) {
       return;
     }
     safe = Math.max(0, safe - dt);
-    const wanted = input.dir;
+    const wanted = turn(input.dir);
     if (wanted && player.dir && wanted === OPPOSITE[player.dir]) {
       player.turnBack();
     }
-    player.advance((5.7 + Math.min(game.level, 6) * 0.12) * dt, (walker) => {
+    boost = Math.max(0, boost - dt);
+    supply(dt);
+    player.advance((5.7 + Math.min(game.level, 6) * 0.12) * (boost ? 1.35 : 1) * dt, (walker) => {
       light(walker);
       const exits = grid.exits(walker.x, walker.y);
-      return exits.includes(input.dir) ? input.dir : exits.includes(walker.dir) ? walker.dir : null;
+      return exits.includes(wanted) ? wanted : exits.includes(walker.dir) ? walker.dir : null;
     });
-    if (player.dir === 'left' || player.dir === 'right') {
-      facing = player.dir === 'left' ? -1 : 1;
+    const course = turn(player.dir);
+    if (course === 'left' || course === 'right') {
+      facing = course === 'left' ? -1 : 1;
     }
     if (remaining() === 0) {
       game.score += 500 * game.level;
-      fx.label('¡Ciudad encendida!', 180, 220, '#ffe28c');
+      fx.label('¡Ciudad encendida!', view.w / 2, view.h / 2, '#ffe28c');
       sfx('level');
       pause = 1.9;
       return;
@@ -265,8 +315,9 @@ function createGame({ sfx }) {
         if (moth.dazed) {
           const points = 200 * 2 ** Math.min(catches++, 4);
           game.score += points;
-          fx.label(`${points}`, (moth.px + 0.5) * TILE, moth.py * TILE, '#fff');
-          fx.burst((moth.px + 0.5) * TILE, (moth.py + 0.5) * TILE, MOTHS[moth.kind].wing, 14);
+          const [mx, my] = at(moth.px, moth.py);
+          fx.label(`${points}`, mx, my - 12, '#fff');
+          fx.burst(mx, my, MOTHS[moth.kind].wing, 14);
           sfx('pick');
           Object.assign(moth, { x: player.y > 10 ? 7 : 0, y: player.y > 10 ? 0 : 19, dir: null, progress: 0 });
           Object.assign(moth, { away: 4, dazed: 0 });
@@ -278,7 +329,8 @@ function createGame({ sfx }) {
     }
   };
 
-  function drawBlock(ctx, block) {
+  function drawBlock(ctx, source) {
+    const block = view.wide ? { id: source.id, x: source.y, y: source.x, w: source.h, h: source.w } : source;
     const x = block.x * TILE;
     const y = block.y * TILE;
     const w = block.w * TILE;
@@ -320,48 +372,64 @@ function createGame({ sfx }) {
     }
   }
 
-  game.draw = (ctx) => {
-    ctx.save();
-    ctx.fillStyle = '#10143a';
-    ctx.fillRect(0, 0, 360, 480);
-    fx.applyShake(ctx);
-    // Lit streets run together like a river of light.
-    for (const [width, colour] of [
-      [22, '#b5642a'],
-      [17, '#ffc857'],
-      [6, '#ffe59a'],
-    ]) {
+  function drawStreets(ctx, tiles, layers) {
+    for (const [width, colour] of layers) {
       ctx.strokeStyle = colour;
       ctx.lineWidth = width;
       ctx.beginPath();
-      for (const tile of lit) {
+      for (const tile of tiles) {
         const [x, y] = grid.cell(tile);
-        ctx.moveTo((x + 0.5) * TILE, (y + 0.5) * TILE);
-        ctx.lineTo((x + 0.5) * TILE + 0.01, (y + 0.5) * TILE);
+        const [px, py] = at(x, y);
+        ctx.moveTo(px, py);
+        ctx.lineTo(px + 0.01, py);
         for (const [dx, dy] of [
           [1, 0],
           [0, 1],
         ]) {
-          if (grid.isStreet(x + dx, y + dy) && lit.has(grid.index(x + dx, y + dy))) {
-            ctx.moveTo((x + 0.5) * TILE, (y + 0.5) * TILE);
-            ctx.lineTo((x + dx + 0.5) * TILE, (y + dy + 0.5) * TILE);
+          if (grid.isStreet(x + dx, y + dy) && tiles.has(grid.index(x + dx, y + dy))) {
+            ctx.moveTo(px, py);
+            ctx.lineTo(...at(x + dx, y + dy));
           }
         }
       }
       ctx.stroke();
     }
+  }
+
+  game.draw = (ctx) => {
+    ctx.save();
+    ctx.fillStyle = '#10143a';
+    ctx.fillRect(0, 0, view.w, view.h);
+    fx.applyShake(ctx);
+    drawStreets(ctx, new Set(grid.streets), [
+      [21, '#262f72'],
+      [17, '#2f3a86'],
+    ]);
+    // Lit streets run together like a river of light.
+    drawStreets(ctx, lit, [
+      [22, '#b5642a'],
+      [17, '#ffc857'],
+      [6, '#ffe59a'],
+    ]);
     grid.blocks.forEach((block) => drawBlock(ctx, block));
+    if (oil && (oil.life > 2 || Math.sin(time * 20) > 0)) {
+      drawOil(ctx, ...at(oil.x, oil.y), time);
+    }
     if (!(safe > 0 && pause <= 0 && Math.sin(time * 30) > 0.3) && !game.over) {
-      drawLamplighter(ctx, (player.px + 0.5) * TILE, (player.py + 0.5) * TILE, time, facing, Boolean(player.dir));
+      const [x, y] = at(player.px, player.py);
+      if (boost > 0) {
+        disc(ctx, x, y, 17 + Math.sin(time * 12) * 2, 'rgba(120,255,190,.35)');
+      }
+      drawLamplighter(ctx, x, y, time, facing, Boolean(player.dir));
     }
     for (const moth of moths) {
       ctx.globalAlpha = moth.away > 0 ? 0.35 : 1;
-      drawMoth(ctx, moth, (moth.px + 0.5) * TILE, (moth.py + 0.5) * TILE, time);
+      drawMoth(ctx, moth, ...at(moth.px, moth.py), time);
       ctx.globalAlpha = 1;
     }
     fx.draw(ctx);
     if (pause > 0 && remaining() > 0) {
-      text(ctx, `Noche ${game.level}`, 180, 236, 30, '#ffe28c', '#10143a');
+      text(ctx, `Noche ${game.level}`, view.w / 2, view.h / 2, 30, '#ffe28c', '#10143a');
     }
     ctx.restore();
   };
@@ -372,17 +440,18 @@ function createGame({ sfx }) {
     const isDark = (x, y) => !lit.has(grid.index(x, y));
     const [dx, dy] = player.dir ? VECTORS[player.dir] : [0, 0];
     const [x, y] = [player.x + dx, player.y + dy];
-    input.dir =
+    input.dir = turn(
       grid.route(x, y, isDark, { avoid: danger }) ??
-      grid
-        .exits(x, y)
-        .map((dir) => ({
-          dir,
-          room: Math.min(
-            ...moths.map((m) => (m.dazed ? 99 : Math.hypot(m.px - x - VECTORS[dir][0], m.py - y - VECTORS[dir][1]))),
-          ),
-        }))
-        .sort((a, b) => b.room - a.room)[0]?.dir;
+        grid
+          .exits(x, y)
+          .map((dir) => ({
+            dir,
+            room: Math.min(
+              ...moths.map((m) => (m.dazed ? 99 : Math.hypot(m.px - x - VECTORS[dir][0], m.py - y - VECTORS[dir][1]))),
+            ),
+          }))
+          .sort((a, b) => b.room - a.room)[0]?.dir,
+    );
   };
 
   load();
@@ -392,7 +461,7 @@ function createGame({ sfx }) {
 export default {
   slug: 'lamplighter',
   title: 'Farolero',
-  controls: 'dpad',
+  wide: { w: 480, h: 360 },
   swipe: true,
   song: songs,
   createGame,

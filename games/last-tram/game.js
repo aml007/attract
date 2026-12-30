@@ -1,6 +1,7 @@
 import { Effects, box, disc, line, pickFrom, shape, text } from '../../shared/draw.js';
 import { OPPOSITE, VECTORS } from '../../shared/input.js';
-import { StreetGrid, Walker } from '../../shared/street-grid.js';
+import { TALL } from '../../shared/stage.js';
+import { StreetGrid, Walker, swapAxes } from '../../shared/street-grid.js';
 
 const TILE = 30;
 const COUPLING = 21;
@@ -97,9 +98,13 @@ function drawPassenger(ctx, x, y, kind, time, phase = 0) {
   box(ctx, x - 4, y - 11.5 - hop, 8, 3, 1.4, INK);
 }
 
-function createGame({ sfx }) {
-  const fx = new Effects();
-  const game = { score: 0, lives: 3, level: 1, over: false };
+function createGame({ sfx, view = TALL, level = 1 }) {
+  const fx = new Effects(view);
+  const game = { score: 0, lives: 3, level, over: false };
+  const turn = (dir) => (view.wide ? swapAxes(dir) : dir);
+  /** From map units to drawing units. */
+  const at = (x, y) => (view.wide ? [y, x] : [x, y]);
+  const lean = (angle) => (view.wide ? Math.PI / 2 - angle : angle);
   let grid;
   let tram;
   let trail;
@@ -108,7 +113,7 @@ function createGame({ sfx }) {
   let stations;
   let waiting;
   let delivered;
-  let braking;
+  let rest = 0;
   let pause;
   let time = 0;
   let safe = 0;
@@ -150,7 +155,7 @@ function createGame({ sfx }) {
       y,
     ]);
     cars = [];
-    braking = false;
+    rest = 0;
     safe = 2;
     pause = 1;
     const spots = [
@@ -204,7 +209,7 @@ function createGame({ sfx }) {
         cars.push(passenger.kind);
         game.score += 50;
         sfx('pick');
-        fx.burst(middle(passenger.sx), middle(passenger.sy), LINES[passenger.kind].colour, 8);
+        fx.burst(...at(middle(passenger.sx), middle(passenger.sy)), LINES[passenger.kind].colour, 8);
         addPassenger();
       }
     }
@@ -216,8 +221,9 @@ function createGame({ sfx }) {
         delivered += group;
         game.score += points;
         station.glow = 1;
-        fx.label(`${points}`, middle(station.sx), middle(station.sy) - 14, '#fff', LINES[station.kind].colour);
-        fx.burst(middle(station.sx), middle(station.sy), LINES[station.kind].colour, 10 + group * 5, 120);
+        const [sx, sy] = at(middle(station.sx), middle(station.sy));
+        fx.label(`${points}`, sx, sy - 14, '#fff', LINES[station.kind].colour);
+        fx.burst(sx, sy, LINES[station.kind].colour, 10 + group * 5, 120);
         sfx('chime', group * 2);
       }
     }
@@ -226,7 +232,7 @@ function createGame({ sfx }) {
   function crash() {
     game.lives--;
     fx.shake = 11;
-    fx.burst(middle(tram.px), middle(tram.py), '#e4422e', 26, 150);
+    fx.burst(...at(middle(tram.px), middle(tram.py)), '#e4422e', 26, 150);
     sfx('hurt');
     if (game.lives <= 0) {
       game.over = true;
@@ -255,10 +261,41 @@ function createGame({ sfx }) {
     for (let i = 1; i < points.length && spots.length < count; i++) {
       distance += Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]);
       if (distance >= COUPLING * (spots.length + 1)) {
-        spots.push({ x: points[i][0], y: points[i][1], angle: heading(points, i) });
+        spots.push({ at: i, x: points[i][0], y: points[i][1], angle: heading(points, i) });
       }
     }
     return spots;
+  }
+
+  /** Every coach, plus the cab at the back when there are any. */
+  const trainSpots = () => carSpots(trail, cars.length && cars.length + 1);
+
+  /** The driver walks to the cab at the other end: the tail becomes the head. */
+  function changeEnds() {
+    rest = 0.3;
+    sfx('hop');
+    const spots = trainSpots();
+    if (!spots.length) {
+      tram.turnBack();
+      trail = [];
+      return;
+    }
+    trail = trail.slice(0, spots.at(-1).at + 1).reverse();
+    cars.reverse();
+    const [x, y] = trail[0];
+    const [bx, by] = trail[Math.min(5, trail.length - 1)];
+    const dir = Math.abs(x - bx) > Math.abs(y - by) ? (x > bx ? 'right' : 'left') : y > by ? 'down' : 'up';
+    const [dx, dy] = VECTORS[dir];
+    const [tx, ty] = [x / TILE - 0.5, y / TILE - 0.5];
+    const start = (value, step) =>
+      step > 0 ? Math.floor(value + 0.04) : step < 0 ? Math.ceil(value - 0.04) : Math.round(value);
+    const [cx, cy] = [start(tx, dx), start(ty, dy)];
+    tram = new Walker(cx, cy, dir);
+    if (grid.isStreet(cx + dx, cy + dy)) {
+      tram.progress = Math.max(0, Math.abs(tx - cx) * Math.abs(dx) + Math.abs(ty - cy) * Math.abs(dy));
+    } else {
+      tram.dir = grid.exits(cx, cy).find((exit) => exit !== OPPOSITE[dir]);
+    }
   }
 
   game.update = (dt, input) => {
@@ -277,29 +314,26 @@ function createGame({ sfx }) {
       return;
     }
     safe = Math.max(0, safe - dt);
-    if (input.dir) {
-      const brake = input.dir === OPPOSITE[tram.dir];
-      if (brake && !braking) {
-        sfx('warn');
-      }
-      braking = brake;
+    rest = Math.max(0, rest - dt);
+    if (!rest && input.taps.some((name) => turn(name) === OPPOSITE[tram.dir])) {
+      changeEnds();
+      input.dir = turn(tram.dir);
     }
-    if (!braking) {
-      tram.advance((3.5 + game.level * 0.1) * dt, (walker) => {
-        arrive(walker);
-        const exits = grid.exits(walker.x, walker.y).filter((dir) => dir !== OPPOSITE[walker.dir]);
-        return exits.includes(input.dir) ? input.dir : exits.includes(walker.dir) ? walker.dir : exits[0];
-      });
-    }
+    const wanted = turn(input.dir);
+    tram.advance((3.5 + game.level * 0.1) * dt, (walker) => {
+      arrive(walker);
+      const exits = grid.exits(walker.x, walker.y).filter((dir) => dir !== OPPOSITE[walker.dir]);
+      return exits.includes(wanted) ? wanted : exits.includes(walker.dir) ? walker.dir : exits[0];
+    });
     record(trail, middle(tram.px), middle(tram.py));
     if (delivered >= goal()) {
       game.score += 500 * game.level;
-      fx.label('¡Línea completa!', 180, 220, '#fff');
+      fx.label('¡Línea completa!', view.w / 2, view.h / 2, '#fff');
       sfx('level');
       pause = 1.9;
       return;
     }
-    const tail = carSpots(trail, cars.length);
+    const tail = trainSpots();
     for (const rival of rivals) {
       rival.advance(Math.min(4, 2.3 + game.level * 0.2) * dt, (walker) => {
         const dir = walker.next;
@@ -318,23 +352,25 @@ function createGame({ sfx }) {
         return;
       }
       const hit = tail.findIndex((car) => Math.hypot(car.x - x, car.y - y) < 14);
-      if (hit >= 0 && hit < cars.length) {
-        const lost = cars.splice(hit);
-        fx.label(`−${lost.length}`, tail[hit].x, tail[hit].y - 12, '#e4422e', '#fff');
-        fx.burst(tail[hit].x, tail[hit].y, '#fff', 14);
+      if (hit >= 0 && cars.length) {
+        const lost = cars.splice(Math.min(hit, cars.length - 1));
+        const [hx, hy] = at(tail[hit].x, tail[hit].y);
+        fx.label(`−${lost.length}`, hx, hy - 12, '#e4422e', '#fff');
+        fx.burst(hx, hy, '#fff', 14);
         fx.shake = 5;
         sfx('hurt');
       }
     }
   };
 
-  function drawBlock(ctx, block) {
+  function drawBlock(ctx, source) {
+    const block = view.wide ? { x: source.y, y: source.x, w: source.h, h: source.w } : source;
     const x = block.x * TILE;
     const y = block.y * TILE;
     const w = block.w * TILE;
     const h = block.h * TILE;
     box(ctx, x + 1, y + 1, w - 2, h - 2, 8, '#8fd3a6');
-    const used = new Set([...stations, ...waiting].map((spot) => `${spot.sx},${spot.sy}`));
+    const used = new Set([...stations, ...waiting].map((spot) => at(spot.sx, spot.sy).join()));
     for (let row = block.y; row < block.y + block.h; row++) {
       for (let column = block.x; column < block.x + block.w; column++) {
         const seed = (column * 7 + row * 13 + game.level) % 6;
@@ -362,7 +398,7 @@ function createGame({ sfx }) {
   game.draw = (ctx) => {
     ctx.save();
     ctx.fillStyle = '#c9ead2';
-    ctx.fillRect(0, 0, 360, 480);
+    ctx.fillRect(0, 0, view.w, view.h);
     fx.applyShake(ctx);
     grid.blocks.forEach((block) => drawBlock(ctx, block));
     for (const [width, colour] of [
@@ -380,8 +416,8 @@ function createGame({ sfx }) {
           [0, 1],
         ]) {
           if (grid.isStreet(x + dx, y + dy)) {
-            ctx.moveTo(middle(x), middle(y));
-            ctx.lineTo(middle(x + dx), middle(y + dy));
+            ctx.moveTo(...at(middle(x), middle(y)));
+            ctx.lineTo(...at(middle(x + dx), middle(y + dy)));
           }
         }
       }
@@ -389,9 +425,8 @@ function createGame({ sfx }) {
     }
     for (const station of stations) {
       const { colour } = LINES[station.kind];
-      const x = middle(station.sx);
-      const y = middle(station.sy);
-      line(ctx, [x, y, middle(station.x), middle(station.y)], colour, 12);
+      const [x, y] = at(middle(station.sx), middle(station.sy));
+      line(ctx, [x, y, ...at(middle(station.x), middle(station.y))], colour, 12);
       box(
         ctx,
         x - 13 - station.glow * 3,
@@ -403,34 +438,38 @@ function createGame({ sfx }) {
       );
       drawSymbol(ctx, station.kind, x, y, 7.5, '#fff');
     }
-    waiting.forEach((p) => drawPassenger(ctx, middle(p.sx), middle(p.sy) + 2, p.kind, time, p.phase));
+    waiting.forEach((p) => {
+      const [x, y] = at(middle(p.sx), middle(p.sy));
+      drawPassenger(ctx, x, y + 2, p.kind, time, p.phase);
+    });
     for (const rival of rivals) {
-      const x = middle(rival.px);
-      const y = middle(rival.py);
+      const [x, y] = at(middle(rival.px), middle(rival.py));
       if (rival.next !== rival.dir && Math.sin(time * 14) > -0.2) {
-        const [dx, dy] = VECTORS[rival.next];
-        const nx = middle(rival.x + VECTORS[rival.dir][0]) + dx * 9;
-        const ny = middle(rival.y + VECTORS[rival.dir][1]) + dy * 9;
+        const [dx, dy] = VECTORS[turn(rival.next)];
+        const [jx, jy] = at(middle(rival.x + VECTORS[rival.dir][0]), middle(rival.y + VECTORS[rival.dir][1]));
+        const [nx, ny] = [jx + dx * 9, jy + dy * 9];
         shape(ctx, [nx + dx * 8, ny + dy * 8, nx - dy * 6, ny + dx * 6, nx + dy * 6, ny - dx * 6], '#e4422e');
       }
-      carSpots(rival.trail, 1).forEach((car) => drawCar(ctx, car.x, car.y, car.angle, '#4c5b61'));
-      const [dx, dy] = VECTORS[rival.dir];
+      carSpots(rival.trail, 1).forEach((car) => drawCar(ctx, ...at(car.x, car.y), lean(car.angle), '#4c5b61'));
+      const [dx, dy] = VECTORS[turn(rival.dir)];
       drawCar(ctx, x, y, Math.atan2(dy, dx), '#36434a', { cab: true, light: true });
     }
     if (!game.over && !(safe > 0 && pause <= 0 && Math.sin(time * 28) > 0.4)) {
-      carSpots(trail, cars.length).forEach((car, i) =>
-        drawCar(ctx, car.x, car.y, car.angle, LINES[cars[i]].colour, { symbol: cars[i] }),
-      );
-      const [dx, dy] = VECTORS[tram.dir];
-      drawCar(ctx, middle(tram.px), middle(tram.py), Math.atan2(dy, dx), '#e4422e', { cab: true });
-      if (braking) {
-        text(ctx, '!', middle(tram.px), middle(tram.py) - 19, 16, '#e4422e', '#fff');
-      }
+      trainSpots().forEach((car, i) => {
+        const [x, y] = at(car.x, car.y);
+        if (i < cars.length) {
+          drawCar(ctx, x, y, lean(car.angle), LINES[cars[i]].colour, { symbol: cars[i] });
+        } else {
+          drawCar(ctx, x, y, lean(car.angle) + Math.PI, '#b92d25', { cab: true });
+        }
+      });
+      const [dx, dy] = VECTORS[turn(tram.dir)];
+      drawCar(ctx, ...at(middle(tram.px), middle(tram.py)), Math.atan2(dy, dx), '#e4422e', { cab: true, light: true });
     }
     fx.draw(ctx);
     if (pause > 0 && delivered < goal()) {
-      text(ctx, `Línea ${game.level}`, 180, 222, 30, '#e4422e', '#fff');
-      text(ctx, `Lleva a ${goal()} viajeros`, 180, 252, 15, INK, '#fff');
+      text(ctx, `Línea ${game.level}`, view.w / 2, view.h / 2 - 16, 30, '#e4422e', '#fff');
+      text(ctx, `Lleva a ${goal()} viajeros`, view.w / 2, view.h / 2 + 14, 15, INK, '#fff');
     }
     ctx.restore();
   };
@@ -438,7 +477,7 @@ function createGame({ sfx }) {
   Object.defineProperty(game, 'goalText', { get: () => `${Math.min(delivered, goal())}/${goal()}` });
 
   game.think = (input) => {
-    const at = tram.dir ? [tram.x + VECTORS[tram.dir][0], tram.y + VECTORS[tram.dir][1]] : [tram.x, tram.y];
+    const here = tram.dir ? [tram.x + VECTORS[tram.dir][0], tram.y + VECTORS[tram.dir][1]] : [tram.x, tram.y];
     const near = (x, y, depth) =>
       depth < 6 &&
       rivals.some(
@@ -450,18 +489,19 @@ function createGame({ sfx }) {
     const targets = cars.length >= 3 || (drop.length && waiting.length === 0) ? drop : [...drop, ...waiting];
     const isGoal = (x, y) => targets.some((spot) => spot.x === x && spot.y === y);
     const options = { facing: tram.dir, noReverse: true };
-    input.dir =
-      grid.route(...at, isGoal, { ...options, avoid: near }) ??
-      grid
-        .exits(...at)
-        .filter((dir) => dir !== OPPOSITE[tram.dir])
-        .map((dir) => ({
-          dir,
-          room: Math.min(
-            ...rivals.map((r) => Math.hypot(r.px - at[0] - VECTORS[dir][0], r.py - at[1] - VECTORS[dir][1])),
-          ),
-        }))
-        .sort((a, b) => b.room - a.room)[0]?.dir;
+    input.dir = turn(
+      grid.route(...here, isGoal, { ...options, avoid: near }) ??
+        grid
+          .exits(...here)
+          .filter((dir) => dir !== OPPOSITE[tram.dir])
+          .map((dir) => ({
+            dir,
+            room: Math.min(
+              ...rivals.map((r) => Math.hypot(r.px - here[0] - VECTORS[dir][0], r.py - here[1] - VECTORS[dir][1])),
+            ),
+          }))
+          .sort((a, b) => b.room - a.room)[0]?.dir,
+    );
   };
 
   load();
@@ -471,7 +511,7 @@ function createGame({ sfx }) {
 export default {
   slug: 'last-tram',
   title: 'Último tranvía',
-  controls: 'dpad',
+  wide: { w: 480, h: 360 },
   swipe: true,
   song: songs,
   createGame,

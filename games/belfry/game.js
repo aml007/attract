@@ -1,4 +1,5 @@
-import { Effects, TAU, box, clamp, disc, line, shape, text } from '../../shared/draw.js';
+import { Camera, Effects, TAU, box, clamp, disc, line, shape, text } from '../../shared/draw.js';
+import { TALL } from '../../shared/stage.js';
 
 const FLOOR_Y = [450, 380, 310, 240, 170, 100];
 const LEFT = 24;
@@ -191,6 +192,105 @@ const TOWERS = [
       [236, 7, 6.5],
     ],
   },
+  {
+    floors: [
+      [
+        [24, 150],
+        [186, 336],
+      ],
+      [[24, 336]],
+      [
+        [24, 200],
+        [234, 336],
+      ],
+      [
+        [24, 120],
+        [154, 336],
+      ],
+      [[24, 336]],
+      [[80, 280]],
+    ],
+    ladders: [
+      [44, 0],
+      [316, 0],
+      [180, 1],
+      [60, 1],
+      [280, 2],
+      [90, 2],
+      [316, 3],
+      [190, 3],
+      [104, 4],
+    ],
+    weights: [
+      [322, 2],
+      [40, 3],
+      [322, 4],
+    ],
+    mice: [
+      [70, 300, 1, 56],
+      [170, 300, 3, 50],
+      [130, 300, 4, 52],
+    ],
+    swings: [
+      [120, 2, 2.6],
+      [240, 1, 2.8],
+    ],
+    shafts: [
+      [150, 7.5, 3],
+      [250, 7.5, 6],
+    ],
+  },
+  {
+    floors: [
+      [[24, 336]],
+      [
+        [24, 90],
+        [124, 336],
+      ],
+      [[24, 336]],
+      [
+        [24, 220],
+        [254, 336],
+      ],
+      [
+        [24, 130],
+        [164, 336],
+      ],
+      [[80, 280]],
+    ],
+    ladders: [
+      [310, 0],
+      [150, 0],
+      [50, 1],
+      [230, 1],
+      [140, 2],
+      [316, 2],
+      [44, 3],
+      [200, 3],
+      [270, 4],
+      [100, 4],
+    ],
+    weights: [
+      [40, 1],
+      [322, 3],
+      [40, 4],
+    ],
+    mice: [
+      [60, 290, 0, 62],
+      [150, 300, 1, 54],
+      [70, 300, 2, 62],
+      [180, 300, 4, 46],
+    ],
+    swings: [
+      [190, 2, 2.4],
+      [90, 3, 2.6],
+    ],
+    shafts: [
+      [106, 7, 3],
+      [180, 7, 5],
+      [290, 7, 6.5],
+    ],
+  },
 ];
 
 const songs = {
@@ -300,9 +400,10 @@ function drawMouse(ctx, x, y, facing, time) {
   ctx.restore();
 }
 
-function createGame({ sfx }) {
+function createGame({ sfx, view = TALL, level = 1 }) {
   const fx = new Effects();
-  const game = { score: 0, lives: 3, level: 1, over: false };
+  const camera = new Camera(view, TALL.h);
+  const game = { score: 0, lives: 3, level, over: false };
   let tower;
   let pace;
   let body;
@@ -457,6 +558,7 @@ function createGame({ sfx }) {
 
   game.update = (dt, input) => {
     fx.update(dt);
+    camera.follow(ringing > 0 ? 60 : body.y - 30, dt);
     if (game.over) {
       time += dt;
       return;
@@ -479,6 +581,10 @@ function createGame({ sfx }) {
     buffered = input.taps.includes('action') ? 0.12 : buffered - dt;
     const wasGround = body.ground;
     move(body, { ...input.held, jump: buffered > 0 }, dt);
+    // Letting go early makes a shorter jump
+    if (body.vy < -110 && !body.ground && !input.held.action) {
+      body.vy = -110;
+    }
     if (body.leapt) {
       body.leapt = false;
       buffered = 0;
@@ -573,6 +679,8 @@ function createGame({ sfx }) {
 
   game.draw = (ctx) => {
     ctx.save();
+    ctx.save();
+    ctx.translate(0, -camera.y);
     drawTower(ctx);
     fx.applyShake(ctx);
     const ready = weights.every((w) => w.taken);
@@ -639,9 +747,18 @@ function createGame({ sfx }) {
       drawRinger(ctx, body.x, body.y, facing, pose, time);
     }
     fx.draw(ctx);
+    ctx.restore();
+    for (const weight of weights) {
+      if (!weight.taken) {
+        camera.point(ctx, weight.x, weight.y - 12, '#ffd65c', '#2b1736');
+      }
+    }
+    if (ready && !ringing) {
+      camera.point(ctx, 180, 60, '#fff0c2', '#2b1736');
+    }
     if (pause > 0) {
-      text(ctx, `Torre ${game.level}`, 180, 226, 30, '#ffd65c', '#2b1736');
-      text(ctx, 'Tres pesas y a la campana', 180, 256, 15, '#fff', '#2b1736');
+      text(ctx, `Torre ${game.level}`, 180, view.h / 2 - 14, 30, '#ffd65c', '#2b1736');
+      text(ctx, 'Tres pesas y a la campana', 180, view.h / 2 + 16, 15, '#fff', '#2b1736');
     }
     ctx.restore();
   };
@@ -736,6 +853,7 @@ function createGame({ sfx }) {
     }
     const pad = padFor(body, mind.plan, mind.target);
     Object.assign(input.held, pad);
+    input.held.action = true;
     if (pad.jump || mind.jump) {
       input.taps.push('action');
       mind.jump = false;
@@ -749,7 +867,7 @@ function createGame({ sfx }) {
 export default {
   slug: 'belfry',
   title: 'Campanario',
-  controls: 'dpad+jump',
+  wide: { w: 360, h: 270 },
   song: songs,
   createGame,
   portrait(ctx, time) {

@@ -14,8 +14,8 @@ const watcher = new IntersectionObserver((entries) => {
   }
 });
 
-function addView(canvas, update, draw) {
-  views.push({ canvas, stage: createStage(canvas), update, draw });
+function addView(canvas, update, draw, view) {
+  views.push({ canvas, stage: createStage(canvas, view), update, draw });
   watcher.observe(canvas);
 }
 
@@ -25,16 +25,22 @@ await Promise.all([
     const { default: definition } = await import(`../games/${machine.dataset.game}/game.js`);
     const demo = createDemo(definition, 7 + i * 1.5);
     addView(machine.querySelector('canvas'), demo.update, demo.draw);
-    addView(
+    for (const picture of [
+      machine.querySelector('.badge'),
       document.querySelector(`#${machine.dataset.game} canvas`),
-      () => {},
-      (ctx, time) => {
-        ctx.clearRect(0, 0, 360, 480);
-        ctx.translate(180, 240);
-        ctx.scale(5.2, 5.2);
-        definition.portrait(ctx, time);
-      },
-    );
+    ]) {
+      addView(
+        picture,
+        () => {},
+        (ctx, time) => {
+          ctx.clearRect(0, 0, 360, 360);
+          ctx.translate(180, 180);
+          ctx.scale(5.2, 5.2);
+          definition.portrait(ctx, time);
+        },
+        { w: 360, h: 360 },
+      );
+    }
   }),
 ]);
 

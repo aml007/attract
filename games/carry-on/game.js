@@ -1,4 +1,5 @@
-import { Effects, box, clamp, disc, lerp, line, pickFrom, shape, text } from '../../shared/draw.js';
+import { Camera, Effects, box, clamp, disc, lerp, line, pickFrom, shape, text } from '../../shared/draw.js';
+import { TALL } from '../../shared/stage.js';
 import { VECTORS } from '../../shared/input.js';
 
 const CELL = 30;
@@ -87,9 +88,11 @@ function drawPolisher(ctx, x, y, w, dir, time) {
   ctx.restore();
 }
 
-function createGame({ sfx }) {
+function createGame({ sfx, view = TALL, level = 1 }) {
   const fx = new Effects();
-  const game = { score: 0, lives: 3, level: 1, over: false };
+  const camera = new Camera(view, TALL.h);
+  const game = { score: 0, lives: 3, level, over: false };
+  let stamps = 0;
   let lanes;
   let traveller;
   let gate;
@@ -236,6 +239,8 @@ function createGame({ sfx }) {
   game.update = (dt, input) => {
     time += dt;
     fx.update(dt);
+    // Look a little ahead, towards the open gate
+    camera.follow(traveller.row * CELL + 15 + (gate.row === TOP_GATE ? -45 : 45), dt);
     for (const lane of lanes.values()) {
       lane.offset += lane.dir * lane.speed * dt;
       if (lane.flip > 0) {
@@ -294,7 +299,7 @@ function createGame({ sfx }) {
         lose('¡Extraviada!');
         return;
       }
-      if (traveller.t === 1 && !under(lane, traveller.x, 3)) {
+      if (traveller.t === 1 && !under(lane, traveller.x, 6)) {
         lose('¡Al foso!');
         return;
       }
@@ -304,8 +309,15 @@ function createGame({ sfx }) {
     }
     if (stamp && stamp.row === traveller.row && Math.abs(stamp.x - traveller.x) < 18) {
       game.score += 250;
-      fx.label('250', stamp.x, stamp.row * CELL, '#f6c944', INK);
-      sfx('pick');
+      stamps++;
+      if (stamps % 4 === 0) {
+        game.lives++;
+        fx.label('¡Vida extra!', stamp.x, stamp.row * CELL, '#fff', '#e4422e');
+        sfx('chime', 6);
+      } else {
+        fx.label(`Sello ${stamps % 4}/4`, stamp.x, stamp.row * CELL, '#f6c944', INK);
+        sfx('pick');
+      }
       stamp = null;
     }
     if (traveller.t === 1 && traveller.row === gate.row) {
@@ -337,6 +349,8 @@ function createGame({ sfx }) {
 
   game.draw = (ctx) => {
     ctx.save();
+    ctx.save();
+    ctx.translate(0, -camera.y);
     ctx.fillStyle = '#bfe0dc';
     ctx.fillRect(0, 0, 360, 480);
     fx.applyShake(ctx);
@@ -402,14 +416,16 @@ function createGame({ sfx }) {
         blink: time % 3.2 < 0.12,
       });
     }
+    fx.draw(ctx);
+    ctx.restore();
     // Time to departure
     const share = clamp(clock / allowance(), 0, 1);
-    const bar = gate.row === TOP_GATE ? 61 : 415;
+    const bar = clamp((gate.row === TOP_GATE ? 61 : 415) - camera.y, 0, view.h - 5);
     box(ctx, 0, bar, 360 * share, 5, 0, share < 0.3 ? '#e4422e' : '#f6c944');
-    fx.draw(ctx);
+    camera.point(ctx, gate.column * CELL + 15, gate.row * CELL + 15, '#f6c944', INK);
     if (pause > 0 && flights === 0 && game.lives > 0) {
-      text(ctx, `Terminal ${game.level}`, 180, 226, 30, '#fff', INK);
-      text(ctx, 'Ve a la puerta iluminada', 180, 256, 15, '#f6c944', INK);
+      text(ctx, `Terminal ${game.level}`, 180, view.h / 2 - 14, 30, '#fff', INK);
+      text(ctx, 'Ve a la puerta iluminada', 180, view.h / 2 + 16, 15, '#f6c944', INK);
     }
     ctx.restore();
   };
@@ -493,7 +509,7 @@ function createGame({ sfx }) {
 export default {
   slug: 'carry-on',
   title: 'Equipaje de mano',
-  controls: 'dpad',
+  wide: { w: 360, h: 270 },
   swipe: true,
   song: songs,
   createGame,

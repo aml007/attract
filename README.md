@@ -6,13 +6,13 @@ Five original arcade games in the spirit of the eighties, on one yellow wall. Th
 
 **Live:** https://aml007.github.io/attract/
 
-| Game             | Genre               | Folder              | The twist                                              |
-| ---------------- | ------------------- | ------------------- | ------------------------------------------------------ |
-| Farolero         | Maze                | `games/lamplighter` | Walk around a whole block to light it and dazzle moths |
-| Último tranvía   | Maze                | `games/last-tram`   | No reverse gear, and every passenger makes you longer  |
-| Campanario       | Climbing platformer | `games/belfry`      | Every hazard keeps time with the clock                 |
-| Pajaritas        | Formation shooter   | `games/paper-flock` | Ink splashes from one sheet to the next of its colour  |
-| Equipaje de mano | Lane crossing       | `games/carry-on`    | Each gate opens the next one on the opposite side      |
+| Game             | Genre               | Folder              | The twist                                                   |
+| ---------------- | ------------------- | ------------------- | ----------------------------------------------------------- |
+| Farolero         | Maze                | `games/lamplighter` | Walk around a whole block to light it and dazzle moths      |
+| Último tranvía   | Maze                | `games/last-tram`   | A cab at each end, and every passenger makes you longer     |
+| Campanario       | Climbing platformer | `games/belfry`      | Every hazard keeps time with the clock                      |
+| Verbena          | Formation shooter   | `games/fireworks`   | Every cloud bursts into fireworks and lights its neighbours |
+| Equipaje de mano | Lane crossing       | `games/carry-on`    | Each gate opens the next one on the opposite side           |
 
 Names, characters, levels, art and music are original. The interface is in Spanish; the code is in English.
 
@@ -41,7 +41,7 @@ games/<game>/
 tests/                Browser tests
 ```
 
-Every game exports the same shape: `createGame({ sfx })` returns `update(dt, input)`, `draw(ctx)` and `think(input)`. `think` is the computer player used on the landing page and in the tests.
+Every game exports the same shape: `createGame({ sfx, view, level })` returns `update(dt, input)`, `draw(ctx)` and `think(input)`. `view` holds the drawing units, which turn wide on phones held sideways. `think` is the computer player used on the landing page and in the tests.
 
 ## Development
 

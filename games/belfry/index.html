@@ -22,8 +22,8 @@
       crossorigin
     />
     <link rel="stylesheet" href="../../assets/base.css" />
-    <link rel="stylesheet" href="../../assets/play.css?v=3" />
-    <script type="module" src="../../shared/play.js?v=3"></script>
+    <link rel="stylesheet" href="../../assets/play.css?v=4" />
+    <script type="module" src="../../shared/play.js?v=4"></script>
   </head>
   <body data-game="belfry" data-state="demo">
     <header class="bar">
@@ -44,6 +44,9 @@
           <path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" />
           <path class="off" d="m16 9.5 5 5m0-5-5 5" />
         </svg>
+      </button>
+      <button class="icon-button" id="full" type="button" aria-label="Pantalla completa" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5" /></svg>
       </button>
     </header>
     <main>
@@ -97,7 +100,7 @@
             <p id="overlay-text">
               Reúne tres pesas y toca la campana antes de medianoche.
               <span class="hint-touch"
-                >Desliza bajo la pantalla y mantén el dedo para moverte. El botón rojo salta.</span
+                >Desliza en la zona oscura y mantén el dedo para moverte. El botón rojo salta.</span
               >
             </p>
             <button class="button" id="start" type="button">Jugar</button>
@@ -106,10 +109,10 @@
           </div>
         </div>
         <div class="touch">
+          <button class="jump" id="jump" type="button" tabindex="-1">Salta</button>
           <div class="zone" id="zone" data-mode="hold" aria-hidden="true">
             <i class="u"></i><i class="d"></i><i class="l"></i><i class="r"></i><span>Desliza y mantén</span>
           </div>
-          <button class="jump" id="jump" type="button" tabindex="-1">Salta</button>
         </div>
       </section>
       <nav class="side others" aria-label="Otras máquinas">
@@ -117,7 +120,7 @@
         <ul>
           <li><a href="../lamplighter/index.html">Farolero</a></li>
           <li><a href="../last-tram/index.html">Último tranvía</a></li>
-          <li><a href="../paper-flock/index.html">Pajaritas</a></li>
+          <li><a href="../fireworks/index.html">Verbena</a></li>
           <li><a href="../carry-on/index.html">Equipaje de mano</a></li>
         </ul>
       </nav>

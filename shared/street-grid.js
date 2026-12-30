@@ -1,5 +1,10 @@
 import { OPPOSITE, VECTORS } from './input.js';
 
+const SWAPPED = { left: 'up', up: 'left', right: 'down', down: 'right' };
+
+/** A wide view draws the same map with rows and columns swapped, so directions swap too. */
+export const swapAxes = (dir) => SWAPPED[dir] ?? dir;
+
 export const DIRECTIONS = Object.keys(VECTORS);
 
 /**

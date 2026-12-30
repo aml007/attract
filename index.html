@@ -28,8 +28,8 @@
       crossorigin
     />
     <link rel="stylesheet" href="assets/base.css" />
-    <link rel="stylesheet" href="assets/home.css?v=2" />
-    <script type="module" src="assets/home.js?v=2"></script>
+    <link rel="stylesheet" href="assets/home.css?v=4" />
+    <script type="module" src="assets/home.js?v=4"></script>
   </head>
   <body>
     <header class="top">
@@ -59,7 +59,7 @@
               <span class="stick"></span><span class="keys"><i></i><i></i></span>
             </div>
             <div class="base" style="--art: url('images/art-lamplighter.svg')">
-              <span class="speaker"></span>
+              <canvas class="badge" width="360" height="360" aria-hidden="true"></canvas>
             </div>
           </a>
           <a
@@ -74,7 +74,7 @@
               <span class="stick"></span><span class="keys"><i></i><i></i></span>
             </div>
             <div class="base" style="--art: url('images/art-last-tram.svg')">
-              <span class="speaker"></span>
+              <canvas class="badge" width="360" height="360" aria-hidden="true"></canvas>
             </div>
           </a>
           <a class="machine" data-game="belfry" href="games/belfry/index.html" aria-label="Jugar a Campanario">
@@ -84,17 +84,17 @@
               <span class="stick"></span><span class="keys"><i></i><i></i></span>
             </div>
             <div class="base" style="--art: url('images/art-belfry.svg')">
-              <span class="speaker"></span>
+              <canvas class="badge" width="360" height="360" aria-hidden="true"></canvas>
             </div>
           </a>
-          <a class="machine" data-game="paper-flock" href="games/paper-flock/index.html" aria-label="Jugar a Pajaritas">
-            <span class="marquee">Pajaritas</span>
+          <a class="machine" data-game="fireworks" href="games/fireworks/index.html" aria-label="Jugar a Verbena">
+            <span class="marquee">Verbena</span>
             <div class="case"><canvas width="360" height="480" aria-hidden="true"></canvas></div>
             <div class="panel">
               <span class="stick"></span><span class="keys"><i></i><i></i></span>
             </div>
-            <div class="base" style="--art: url('images/art-paper-flock.svg')">
-              <span class="speaker"></span>
+            <div class="base" style="--art: url('images/art-fireworks.svg')">
+              <canvas class="badge" width="360" height="360" aria-hidden="true"></canvas>
             </div>
           </a>
           <a
@@ -109,7 +109,7 @@
               <span class="stick"></span><span class="keys"><i></i><i></i></span>
             </div>
             <div class="base" style="--art: url('images/art-carry-on.svg')">
-              <span class="speaker"></span>
+              <canvas class="badge" width="360" height="360" aria-hidden="true"></canvas>
             </div>
           </a>
         </nav>
@@ -124,20 +124,20 @@
           <p class="best" data-best="lamplighter" hidden></p>
           <a class="button" href="games/lamplighter/index.html">Jugar a Farolero</a>
         </div>
-        <div class="picture"><canvas width="360" height="480" aria-hidden="true"></canvas></div>
+        <div class="picture"><canvas width="360" height="360" aria-hidden="true"></canvas></div>
       </section>
       <section class="game" id="last-tram" data-game="last-tram">
         <div>
           <h2>Último tranvía</h2>
           <p>
-            Tu tranvía no da marcha atrás, pero frena. Cada viajero suma un vagón: cuantos más lleves del mismo color,
-            más vale la entrega y más cola tienes que proteger. Los tranvías grises avisan con una flecha antes de
-            girar.
+            Recoge viajeros y déjalos en la parada de su color. Cada uno suma un vagón: cuantos más entregues juntos,
+            más vale el viaje y más cola tienes que proteger. Hay cabina en los dos extremos, así que puedes cambiar de
+            sentido cuando se ponga feo.
           </p>
           <p class="best" data-best="last-tram" hidden></p>
           <a class="button" href="games/last-tram/index.html">Jugar a Último tranvía</a>
         </div>
-        <div class="picture"><canvas width="360" height="480" aria-hidden="true"></canvas></div>
+        <div class="picture"><canvas width="360" height="360" aria-hidden="true"></canvas></div>
       </section>
       <section class="game" id="belfry" data-game="belfry">
         <div>
@@ -150,20 +150,20 @@
           <p class="best" data-best="belfry" hidden></p>
           <a class="button" href="games/belfry/index.html">Jugar a Campanario</a>
         </div>
-        <div class="picture"><canvas width="360" height="480" aria-hidden="true"></canvas></div>
+        <div class="picture"><canvas width="360" height="360" aria-hidden="true"></canvas></div>
       </section>
-      <section class="game" id="paper-flock" data-game="paper-flock">
+      <section class="game" id="fireworks" data-game="fireworks">
         <div>
-          <h2>Pajaritas</h2>
+          <h2>Verbena</h2>
           <p>
-            La tinta salpica: al alcanzar una pajarita, la mancha salta a las vecinas del mismo color. Busca los grupos,
-            encadena salpicaduras y recoge el cartucho rojo para escribir con triple trazo. Las grullas aguantan dos
-            gotas.
+            El pueblo está de fiesta y las nubes quieren aguarla. Lanza cohetes: cada nube estalla en fuegos
+            artificiales y prende a las vecinas de su color. Encadena una traca, enciende el farolillo que cruza el
+            cielo y que no te mojen la mecha.
           </p>
-          <p class="best" data-best="paper-flock" hidden></p>
-          <a class="button" href="games/paper-flock/index.html">Jugar a Pajaritas</a>
+          <p class="best" data-best="fireworks" hidden></p>
+          <a class="button" href="games/fireworks/index.html">Jugar a Verbena</a>
         </div>
-        <div class="picture"><canvas width="360" height="480" aria-hidden="true"></canvas></div>
+        <div class="picture"><canvas width="360" height="360" aria-hidden="true"></canvas></div>
       </section>
       <section class="game" id="carry-on" data-game="carry-on">
         <div>
@@ -176,7 +176,7 @@
           <p class="best" data-best="carry-on" hidden></p>
           <a class="button" href="games/carry-on/index.html">Jugar a Equipaje de mano</a>
         </div>
-        <div class="picture"><canvas width="360" height="480" aria-hidden="true"></canvas></div>
+        <div class="picture"><canvas width="360" height="360" aria-hidden="true"></canvas></div>
       </section>
       <section class="manual" id="controls">
         <h2>Mandos</h2>
@@ -184,8 +184,8 @@
           <div>
             <dt>En el móvil</dt>
             <dd>
-              Desliza el dedo por la zona oscura bajo la pantalla, sin tapar el juego. En Pajaritas la pluma dispara
-              sola y en Campanario hay un botón para saltar.
+              Desliza el dedo por la zona oscura, sin tapar el juego. Con el móvil apaisado, el juego se ve más grande.
+              En Verbena los cohetes salen solos y en Campanario hay un botón para saltar.
             </dd>
           </div>
           <div>

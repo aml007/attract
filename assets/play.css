@@ -32,9 +32,9 @@ body[data-game='belfry'] {
   --on: #2b1736;
 }
 
-body[data-game='paper-flock'] {
+body[data-game='fireworks'] {
   --body: #d43a27;
-  --trim: #eef4fb;
+  --trim: #ffd262;
   --on: #fff;
 }
 
@@ -167,7 +167,8 @@ main {
   text-underline-offset: 0.2em;
 }
 
-.touch {
+.touch,
+#full {
   display: none;
 }
 
@@ -189,6 +190,7 @@ main {
 
 .zone span {
   max-width: 11em;
+  padding: 0 34px;
   pointer-events: none;
 }
 
@@ -310,7 +312,7 @@ main {
     --pad: 172px;
   }
 
-  body[data-game='paper-flock'] {
+  body[data-game='fireworks'] {
     --pad: 104px;
   }
 
@@ -333,32 +335,91 @@ main {
     display: none;
   }
 
-  /* Lying down: controls to the sides of the screen */
+  /* Lying down: a wide screen in the middle, buttons on the left and the sliding area on the right */
   @media (orientation: landscape) and (max-height: 560px) {
     body {
       --pad: 0px;
+      --edge: max(8px, env(safe-area-inset-left), env(safe-area-inset-right));
+      --wide: min((100dvh - 8px) * 4 / 3, 100vw - 2 * (var(--edge) + 118px));
+      --flank: calc((100vw - var(--wide)) / 2 - var(--edge) - 10px);
+
+      display: block;
     }
 
     .bar {
-      padding-block: 2px;
+      position: fixed;
+      z-index: 1;
+      top: 6px;
+      left: var(--edge);
+      display: grid;
+      padding: 0;
+      background: none;
+      grid-template-columns: 44px 44px;
+      gap: 6px;
+    }
+
+    #full {
+      display: grid;
+    }
+
+    .bar h1,
+    .spacer {
+      display: none;
+    }
+
+    main {
+      display: block;
     }
 
     .cabinet {
-      --screen: calc((100dvh - 62px) * 0.75);
+      --screen: var(--wide);
 
+      display: block;
       height: auto;
-      grid-template-rows: none;
+      margin: 0 auto;
+    }
+
+    .glass {
+      margin-top: calc((100dvh - var(--wide) * 0.75 - 2.5px) / 2);
+    }
+
+    .glass canvas {
+      aspect-ratio: 4 / 3;
+    }
+
+    .overlay {
+      gap: 0.35rem;
+      padding: 0.5rem 1rem;
+    }
+
+    .overlay h2 {
+      font-size: 1.5rem;
+    }
+
+    .overlay p {
+      max-width: 44ch;
+      font-size: 1rem;
+      line-height: 1.3;
     }
 
     .hud {
       position: fixed;
-      top: 58px;
-      right: 14px;
+      top: 110px;
+      left: var(--edge);
       display: grid;
+      width: var(--flank);
       height: auto;
-      grid-template-columns: auto auto;
-      gap: 0.4rem 1.2rem;
-      text-align: right;
+      grid-template-columns: repeat(2, auto);
+      gap: 0.25rem 0.5rem;
+      justify-content: start;
+    }
+
+    .hud dt {
+      font-size: 0.75rem;
+    }
+
+    .hud dd {
+      font-size: 0.95rem;
     }
 
     .touch {
@@ -367,17 +428,24 @@ main {
 
     .jump {
       position: fixed;
-      right: 30px;
-      bottom: 30px;
+      bottom: 16px;
+      left: calc(var(--edge) + (var(--flank) - 96px) / 2);
+      width: 96px;
+      height: 96px;
     }
 
     .strip,
     .zone {
       position: fixed;
-      bottom: 18px;
-      left: 14px;
-      width: calc((100vw - (100dvh - 62px) * 0.75) / 2 - 30px);
-      height: min(210px, 100dvh - 76px);
+      right: var(--edge);
+      bottom: 8px;
+      width: var(--flank);
+      height: min(300px, 100dvh - 16px);
+    }
+
+    .strip {
+      gap: 0.3rem;
+      padding: 0 0.6rem;
     }
   }
 }

@@ -1,3 +1,5 @@
+import { TALL } from './stage.js';
+
 export const DISPLAY = '"Dela Gothic One", "Arial Black", sans-serif';
 export const TAU = Math.PI * 2;
 
@@ -52,11 +54,50 @@ export function text(ctx, value, x, y, size, fill, outline = null) {
   ctx.fillText(value, x, y);
 }
 
+/** Follows a player through a level taller than the view. */
+export class Camera {
+  y = 0;
+
+  constructor(view, height) {
+    this.view = view;
+    this.height = height;
+  }
+
+  follow(focus, dt) {
+    const goal = clamp(focus - this.view.h / 2, 0, this.height - this.view.h);
+    this.y = clamp(lerp(this.y, goal, Math.min(1, dt * 5)), 0, this.height - this.view.h);
+  }
+
+  /** Little arrow at the edge for something that is out of sight. */
+  point(ctx, x, y, fill, outline) {
+    const above = y < this.y;
+    if (!above && y <= this.y + this.view.h) {
+      return;
+    }
+    const edge = above ? 6 : this.view.h - 6;
+    const way = above ? 1 : -1;
+    ctx.strokeStyle = outline;
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(x, edge);
+    ctx.lineTo(x + 11, edge + 13 * way);
+    ctx.lineTo(x - 11, edge + 13 * way);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.fillStyle = fill;
+    ctx.fill();
+  }
+}
+
 /** Bits that fly off things, floating scores and screen shake. */
 export class Effects {
   bits = [];
   labels = [];
   shake = 0;
+
+  constructor(view = TALL) {
+    this.view = view;
+  }
 
   burst(x, y, colour, count = 10, speed = 90) {
     for (let i = 0; i < count; i++) {
@@ -68,7 +109,14 @@ export class Effects {
   }
 
   label(value, x, y, colour = '#fff', outline = '#17132b') {
-    this.labels.push({ value, x: clamp(x, 30, 330), y: clamp(y, 20, 465), colour, outline, life: 0.9 });
+    this.labels.push({
+      value,
+      x: clamp(x, 30, this.view.w - 30),
+      y: clamp(y, 20, this.view.h - 15),
+      colour,
+      outline,
+      life: 0.9,
+    });
   }
 
   update(dt) {

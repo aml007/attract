@@ -22,8 +22,8 @@
       crossorigin
     />
     <link rel="stylesheet" href="../../assets/base.css" />
-    <link rel="stylesheet" href="../../assets/play.css?v=3" />
-    <script type="module" src="../../shared/play.js?v=3"></script>
+    <link rel="stylesheet" href="../../assets/play.css?v=4" />
+    <script type="module" src="../../shared/play.js?v=4"></script>
   </head>
   <body data-game="lamplighter" data-state="demo">
     <header class="bar">
@@ -45,6 +45,9 @@
           <path class="off" d="m16 9.5 5 5m0-5-5 5" />
         </svg>
       </button>
+      <button class="icon-button" id="full" type="button" aria-label="Pantalla completa" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5" /></svg>
+      </button>
     </header>
     <main>
       <section class="side" aria-label="Cómo se juega">
@@ -53,6 +56,7 @@
           <li>Enciende todas las calles para acabar la noche.</li>
           <li>Una manzana cerrada ya no se puede apagar.</li>
           <li>Las polillas deslumbradas se atrapan. Las demás, no.</li>
+          <li>El aceite verde te hace caminar más rápido.</li>
           <li><kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd> para caminar.</li>
           <li><kbd>P</kbd> pausa, <kbd>M</kbd> sonido</li>
         </ul>
@@ -90,7 +94,7 @@
             <h2 id="overlay-title">Farolero</h2>
             <p id="overlay-text">
               Enciende todas las calles y esquiva las polillas.
-              <span class="hint-touch">Desliza el dedo bajo la pantalla para girar. No hace falta mantenerlo.</span>
+              <span class="hint-touch">Desliza el dedo en la zona oscura para girar. No hace falta mantenerlo.</span>
             </p>
             <button class="button" id="start" type="button">Jugar</button>
             <button class="button plain" id="restart" type="button" hidden>Empezar de nuevo</button>
@@ -108,7 +112,7 @@
         <ul>
           <li><a href="../last-tram/index.html">Último tranvía</a></li>
           <li><a href="../belfry/index.html">Campanario</a></li>
-          <li><a href="../paper-flock/index.html">Pajaritas</a></li>
+          <li><a href="../fireworks/index.html">Verbena</a></li>
           <li><a href="../carry-on/index.html">Equipaje de mano</a></li>
         </ul>
       </nav>

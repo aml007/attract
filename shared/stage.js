@@ -1,16 +1,17 @@
-export const WIDTH = 360;
-export const HEIGHT = 480;
+/** Drawing units of the usual upright screen. Games may offer a wide view for phones held sideways. */
+export const TALL = { w: 360, h: 480, wide: false };
 export const STEP = 1 / 60;
 
-/** Keeps the canvas sharp at any size and always draws in 360 × 480 units. */
-export function createStage(canvas) {
+/** Keeps the canvas sharp at any size and draws in the units of the view. */
+export function createStage(canvas, view = TALL) {
   const context = canvas.getContext('2d');
   const resize = () => {
     const ratio = Math.min(devicePixelRatio || 1, 2.5);
     const width = Math.max(1, Math.round(canvas.clientWidth * ratio));
-    if (canvas.width !== width) {
+    const height = Math.round((width * view.h) / view.w);
+    if (canvas.width !== width || canvas.height !== height) {
       canvas.width = width;
-      canvas.height = Math.round((width * HEIGHT) / WIDTH);
+      canvas.height = height;
       return true;
     }
     return false;
@@ -20,7 +21,7 @@ export function createStage(canvas) {
     context,
     resize,
     render(draw) {
-      const scale = canvas.width / WIDTH;
+      const scale = canvas.width / view.w;
       context.setTransform(scale, 0, 0, scale, 0, 0);
       context.lineJoin = 'round';
       context.lineCap = 'round';
